@@ -1,4 +1,4 @@
-import { BookOpen, KeyRound, Lightbulb } from 'lucide-react';
+import { BookOpen, KeyRound, Lightbulb, Settings, UserPen } from 'lucide-react';
 import { Icon } from '../../components/ui/Icons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -12,6 +12,7 @@ import type { LiteracyProfile } from '../../lib/types';
 import InstallApp from '../install/InstallApp';
 import LiteracyBars from '../literacy/LiteracyBars';
 import Tutorial from '../onboarding/Tutorial';
+import { UserAvatar } from '../profile/avatars';
 
 export default function ProfilePage() {
   const user = useAuth((s) => s.user);
@@ -30,6 +31,23 @@ export default function ProfilePage() {
 
   return (
     <Screen title={user?.display_name} subtitle={`@${user?.username ?? ''}`} nav={<BottomNav />}>
+      {user && (
+        <Card className="mb-4 flex items-center gap-4">
+          <UserAvatar user={user} size={64} animated />
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold">{user.full_name || user.display_name}</p>
+            <p className="text-sm text-ink-muted">Panggilan: {user.display_name}</p>
+          </div>
+        </Card>
+      )}
+      <div className="mb-4 grid grid-cols-2 gap-2">
+        <Button variant="ghost" onClick={() => navigate('/saya/edit')}>
+          <Icon as={UserPen} size={18} /> Edit profil
+        </Button>
+        <Button variant="ghost" onClick={() => navigate('/pengaturan')}>
+          <Icon as={Settings} size={18} /> Pengaturan
+        </Button>
+      </div>
       <Card>
         <p className="text-sm text-ink-muted">Kelas</p>
         {user?.class ? (

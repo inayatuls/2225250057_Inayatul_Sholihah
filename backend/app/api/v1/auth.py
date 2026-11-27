@@ -19,6 +19,7 @@ from app.core.security import (
 )
 from app.models import RefreshToken, User
 from app.schemas import Login, RegisterStudent, RegisterTeacher
+from app.services.profile import normalize_preferences
 from app.services.progress import student_class
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -36,6 +37,13 @@ async def user_view(db: AsyncSession, user: User) -> dict[str, Any]:
         "onboarding_done": user.onboarding_done,
         "must_change_password": user.must_change_password,
         "class": None,
+        # Profil & pengaturan (lihat services/profile.py)
+        "full_name": user.full_name,
+        "gender": user.gender,
+        "avatar_kind": user.avatar_kind or "character",
+        "avatar_character": user.avatar_character,
+        "photo_version": user.photo_version or 0,
+        "preferences": normalize_preferences(user.preferences, {}),
     }
     if user.role == "student":
         cls = await student_class(db, user.id)

@@ -11,6 +11,27 @@ export interface User {
   onboarding_done: boolean;
   must_change_password: boolean;
   class: { id: string; name: string; teacher_name: string; survey_enabled: boolean } | null;
+  /** Nama lengkap (opsional). display_name = nama panggilan. */
+  full_name: string | null;
+  gender: Gender | null;
+  avatar_kind: 'character' | 'photo';
+  avatar_character: AvatarCharacter | null;
+  /** 0 = belum ada foto; naik setiap foto diganti (untuk cache). */
+  photo_version: number;
+  preferences: Preferences;
+}
+
+export type Gender = 'perempuan' | 'laki-laki' | 'tidak_disebutkan';
+export type AvatarCharacter = 'kiko' | 'bulan' | 'robo' | 'tupi' | 'awan' | 'titik';
+
+/** Pengaturan audio & sapaan suara (disimpan di server & perangkat). */
+export interface Preferences {
+  music_enabled: boolean;
+  music_volume: number;
+  sfx_enabled: boolean;
+  sfx_volume: number;
+  muted: boolean;
+  voice_greeting: boolean;
 }
 
 export interface AuthResponse {

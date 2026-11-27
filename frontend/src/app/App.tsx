@@ -4,6 +4,9 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Spinner } from '../components/ui/Basics';
 import { ChangePasswordPage, JoinClassPage, LoginPage, RegisterPage } from '../features/auth/AuthPages';
 import ExplorePage from '../features/explore/ExplorePage';
+import ProfileEditPage from '../features/profile/ProfileEditPage';
+import AudioController from '../features/settings/AudioController';
+import SettingsPage from '../features/settings/SettingsPage';
 import LessonPage from '../features/lessons/LessonPage';
 import ModuleIntroPage from '../features/lessons/ModuleIntroPage';
 import FreeModelerPage from '../features/modeling/FreeModelerPage';
@@ -46,6 +49,8 @@ export default function App() {
   }, [markReady]);
 
   return (
+    <>
+    <AudioController />
     <Routes>
       <Route path="/masuk" element={<GuestOnly><LoginPage /></GuestOnly>} />
       <Route path="/daftar" element={<GuestOnly><RegisterPage /></GuestOnly>} />
@@ -63,6 +68,8 @@ export default function App() {
       <Route path="/eksplor" element={<Guard roles={STUDENT}><ExplorePage /></Guard>} />
       <Route path="/pemodel" element={<Guard roles={STUDENT}><FreeModelerPage /></Guard>} />
       <Route path="/saya" element={<Guard roles={STUDENT}><ProfilePage /></Guard>} />
+      <Route path="/saya/edit" element={<Guard roles={STUDENT}><ProfileEditPage /></Guard>} />
+      <Route path="/pengaturan" element={<Guard roles={STUDENT}><SettingsPage /></Guard>} />
 
       <Route path="/guru" element={<Guard roles={TEACHER}><TeacherHome /></Guard>} />
       <Route path="/guru/kelas/:id" element={<Guard roles={TEACHER}><ClassPage /></Guard>} />
@@ -70,6 +77,7 @@ export default function App() {
 
       <Route path="*" element={<RootRedirect />} />
     </Routes>
+    </>
   );
 }
 

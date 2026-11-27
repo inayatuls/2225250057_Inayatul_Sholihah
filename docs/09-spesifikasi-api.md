@@ -34,7 +34,12 @@
 | POST | `/auth/login` | 🌐 | Masuk (username atau email) |
 | POST | `/auth/refresh` | 🌐 | Perbarui access token |
 | POST | `/auth/logout` | semua | Cabut refresh token |
-| GET | `/me` | semua | Profil pengguna |
+| GET | `/me` | semua | Profil pengguna (termasuk `full_name`, `gender`, avatar, `photo_version`, `preferences`) |
+| PATCH | `/me` | semua | Ubah nama panggilan (`display_name`), `full_name`, `gender`, `avatar_kind`, `avatar_character` |
+| PUT | `/me/preferences` | semua | Simpan pengaturan musik, efek suara, volume, bisukan, sapaan suara |
+| PUT | `/me/photo` | semua | Unggah foto profil. Body = gambar mentah, `Content-Type: image/webp\|image/jpeg\|image/png`, ≤ 1 MB, 32–1024 px. Isi file diperiksa (bukan ekstensi). Error: `413 PHOTO_TOO_LARGE`, `422 INVALID_PHOTO` |
+| DELETE | `/me/photo` | semua | Hapus foto, kembali ke avatar karakter |
+| GET | `/users/{id}/photo` | pemilik, guru kelasnya, admin | Ambil foto (`403 FORBIDDEN_PHOTO` untuk lainnya); header `Cache-Control: private`, CSP `sandbox` |
 | PATCH | `/me` | semua | Ubah nama, `onboarding_done` |
 | POST | `/me/password` | semua | Ganti kata sandi |
 | POST | `/classes` | 👩‍🏫 | Buat kelas |

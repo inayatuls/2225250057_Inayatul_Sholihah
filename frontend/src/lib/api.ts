@@ -68,7 +68,50 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
   return (await res.json()) as T;
 }
 
+/** Kirim berkas mentah (mis. foto profil) dengan Content-Type sesuai berkasnya. */
+async function sendBlob<T>(path: string, blob: Blob): Promise<T> {
+  const doSend = () => {
+    const token = useAuth.getState().token;
+    return fetch(`${BASE}${path}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': blob.type, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: blob,
+      credentials: 'include',
+    });
+  };
+  let res: Response;
+  try {
+    res = await doSend();
+    if (res.status === 401 && (await tryRefresh())) res = await doSend();
+  } catch {
+    throw new ApiError('Tidak ada koneksi internet. Periksa jaringanmu, lalu coba lagi.', 'OFFLINE', 0);
+  }
+  if (!res.ok) {
+    const data = (await res.json().catch(() => null)) as { detail?: { code?: string; message?: string } } | null;
+    throw new ApiError(data?.detail?.message ?? 'Gagal mengunggah berkas.', data?.detail?.code ?? 'UNKNOWN', res.status);
+  }
+  return (await res.json()) as T;
+}
+
+/** Ambil berkas yang butuh login (mis. foto profil) sebagai object URL. */
+export async function fetchBlobUrl(path: string): Promise<string | null> {
+  const doGet = () => {
+    const token = useAuth.getState().token;
+    return fetch(`${BASE}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {}, credentials: 'include' });
+  };
+  try {
+    let res = await doGet();
+    if (res.status === 401 && (await tryRefresh())) res = await doGet();
+    if (!res.ok) return null;
+    return URL.createObjectURL(await res.blob());
+  } catch {
+    return null;
+  }
+}
+
 export const api = {
+  putBlob: <T>(path: string, blob: Blob) => sendBlob<T>(path, blob),
+  put: <T>(path: string, body: unknown) => request<T>(path, 'PUT', body),
   get: <T>(path: string) => request<T>(path),
   post: <T>(path: string, body?: unknown) => request<T>(path, 'POST', body ?? {}),
   patch: <T>(path: string, body: unknown) => request<T>(path, 'PATCH', body),

@@ -133,6 +133,49 @@ body {
   }
 }
 
+/* Animasi avatar karakter: mengapung pelan & berkedip */
+@keyframes av-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes av-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+.av-anim .av-body {
+  animation: av-float 3.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.av-anim .av-eyes {
+  animation: av-blink 4.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .av-anim .av-body,
+  .av-anim .av-eyes {
+    animation: none !important;
+  }
+}
+
+/* Penggeser volume bernuansa lavender */
+input[type='range'].glass-range {
+  accent-color: #6650c9;
+  height: 1.5rem;
+}
+
 /* Peramban tanpa backdrop-filter: pakai latar lebih pekat agar tetap terbaca */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass {

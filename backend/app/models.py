@@ -4,7 +4,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
@@ -32,6 +32,26 @@ class User(Base):
     onboarding_done: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     last_active_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # --- Profil (semua opsional). display_name = nama panggilan.
+    full_name: Mapped[str | None] = mapped_column(String(80))
+    gender: Mapped[str | None] = mapped_column(String(20))  # perempuan | laki-laki | tidak_disebutkan
+    avatar_kind: Mapped[str] = mapped_column(String(10), default="character", server_default="character")
+    avatar_character: Mapped[str | None] = mapped_column(String(20))
+    photo_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    # Pengaturan audio & sapaan (JSON tervalidasi, lihat services/profile.py)
+    preferences: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+
+
+class UserPhoto(Base):
+    """Foto profil (WebP/JPEG/PNG kecil). Tabel terpisah agar data pengguna tetap ringan dimuat."""
+
+    __tablename__ = "user_photos"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    mime: Mapped[str] = mapped_column(String(20))
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    width: Mapped[int] = mapped_column(Integer)
+    height: Mapped[int] = mapped_column(Integer)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
 class RefreshToken(Base):

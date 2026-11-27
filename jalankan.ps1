@@ -25,7 +25,8 @@ if ($LASTEXITCODE -ne 0) {
 if (-not (Test-Path ".env")) { Copy-Item ".env.example" ".env" }
 
 Write-Host "== 2/4 Menyiapkan database & data materi ==" -ForegroundColor Cyan
-& .\.venv\Scripts\alembic.exe upgrade head
+# Lewat "python -m" karena Smart App Control dapat memblokir alembic.exe/uvicorn.exe
+& .\.venv\Scripts\python.exe -m alembic upgrade head
 & .\.venv\Scripts\python.exe -m app.seed --demo
 
 Write-Host "== 3/4 Membangun frontend (React) ==" -ForegroundColor Cyan
@@ -37,4 +38,4 @@ Write-Host "== 4/4 Server berjalan di http://localhost:8000 ==" -ForegroundColor
 Write-Host "HP di Wi-Fi yang sama: buka http://<IP-komputer-ini>:8000 (lihat IP dengan perintah ipconfig)." -ForegroundColor Yellow
 Write-Host "Tekan Ctrl+C untuk menghentikan." -ForegroundColor Yellow
 Set-Location "$root\backend"
-& .\.venv\Scripts\uvicorn.exe app.main:app --host 0.0.0.0 --port 8000
+& .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000

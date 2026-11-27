@@ -124,6 +124,12 @@ Mengacu pada **UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi** (data ana
 6. **Hak pengguna:** guru/admin dapat menghapus akun siswa atas permintaan.
 7. **Kebijakan privasi** singkat dan mudah dipahami tersedia di aplikasi (menu Profil → Privasi).
 8. **Retensi:** akun dihapus setelah penelitian selesai; data anonim disimpan sesuai kebutuhan laporan.
+9. **Foto profil & gender (opsional):**
+   - Foto diperkecil ke 256×256 dan di-encode ulang **di perangkat** sebelum diunggah, sehingga metadata EXIF (termasuk lokasi GPS) terbuang.
+   - Server memeriksa ulang isi file (magic bytes harus cocok dengan Content-Type), ukuran ≤ 1 MB, dimensi 32–1024 px; hanya PNG/JPEG/WebP (SVG ditolak).
+   - Foto hanya dapat dilihat oleh siswa itu sendiri dan guru di kelasnya; disajikan dengan `Cache-Control: private`, `X-Content-Type-Options: nosniff`, dan CSP `sandbox`.
+   - Gender bersifat opsional (ada pilihan "Tidak ingin menyebutkan") dan **tidak** ditampilkan ke guru maupun siswa lain.
+10. **Audio:** musik latar & efek suara dibangkitkan oleh aplikasi (Web Audio API), orisinal dan bebas lisensi. Sapaan suara memakai text-to-speech bawaan browser; teks tidak dikirim ke layanan pihak ketiga oleh aplikasi.
 
 ## 8. Pemantauan & Cadangan
 

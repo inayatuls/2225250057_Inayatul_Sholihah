@@ -9,6 +9,7 @@ import { useAuth } from '../../lib/auth';
 import type { ModuleSummary } from '../../lib/types';
 import BottomNav from '../../app/BottomNav';
 import Tutorial from '../onboarding/Tutorial';
+import { UserAvatar } from '../profile/avatars';
 
 export default function HomePage() {
   const user = useAuth((s) => s.user);
@@ -23,6 +24,13 @@ export default function HomePage() {
     <Screen
       title={`Hai, ${user?.display_name.split(' ')[0] ?? ''}`}
       subtitle={user?.class ? `Kelas ${user.class.name} · ${user.class.teacher_name}` : 'Belum bergabung ke kelas'}
+      right={
+        user && (
+          <Link to="/saya" aria-label="Profil saya" className="rounded-full transition hover:scale-105">
+            <UserAvatar user={user} size={44} animated />
+          </Link>
+        )
+      }
       nav={<BottomNav />}
     >
       {!user?.class && (

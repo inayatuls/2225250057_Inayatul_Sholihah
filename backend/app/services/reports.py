@@ -69,6 +69,11 @@ async def students_table(db: AsyncSession, class_id: str) -> dict[str, Any]:
             {
                 "id": s.id,
                 "display_name": s.display_name,
+                # Avatar untuk guru (gender sengaja TIDAK dikirim — data minimal anak)
+                "full_name": s.full_name,
+                "avatar_kind": s.avatar_kind or "character",
+                "avatar_character": s.avatar_character,
+                "photo_version": s.photo_version or 0,
                 "username": s.username,
                 "modules": per,
                 "average": avg,

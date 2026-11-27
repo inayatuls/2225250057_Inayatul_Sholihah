@@ -232,6 +232,21 @@ Model yang disimpan pengguna dari **Pemodel Bebas**. Tidak memengaruhi nilai. Di
 ### 2.13 Perhitungan Profil Literasi
 Profil dihitung dengan *query* agregat (bukan tabel terpisah) dari `modeling_step_attempts` (skor percobaan terbaik per langkah) dan dari `attempts` butir `literacy_item` (memakai `questions.literacy.process`). Jika data sudah besar, hasil dapat di-*cache* dalam *materialized view* `literacy_profile_mv`.
 
+### 2.14 Profil Siswa & Pengaturan (migrasi `4d34d90f7bc0`)
+
+Kolom baru di `users` (semuanya opsional; data lama aman):
+
+| Kolom | Tipe | Keterangan |
+|-------|------|------------|
+| `full_name` | VARCHAR(80) | Nama lengkap (opsional). `display_name` tetap = nama panggilan |
+| `gender` | VARCHAR(20) | `perempuan` / `laki-laki` / `tidak_disebutkan` / NULL. **Tidak dikirim ke guru** |
+| `avatar_kind` | VARCHAR(10) | `character` (bawaan) atau `photo` |
+| `avatar_character` | VARCHAR(20) | `kiko`, `bulan`, `robo`, `tupi`, `awan`, `titik` |
+| `photo_version` | INT | 0 = tanpa foto; naik setiap foto diganti (cache) |
+| `preferences` | JSON | `music_enabled`, `music_volume`, `sfx_enabled`, `sfx_volume`, `muted`, `voice_greeting` (divalidasi & dibatasi 0–1) |
+
+Tabel baru `user_photos` (user_id PK → users, CASCADE): `mime`, `data` (BLOB ≤ 1 MB), `width`, `height`, `updated_at`. Foto disimpan di database (bukan disk) agar tidak hilang saat server di-deploy ulang.
+
 ## 3. Indeks & Batasan
 
 | Tabel | Indeks |

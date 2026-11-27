@@ -31,8 +31,27 @@ class Login(BaseModel):
 
 
 class MePatch(BaseModel):
+    # display_name = nama panggilan (dipakai di sapaan & seluruh aplikasi)
     display_name: str | None = Field(default=None, min_length=1, max_length=60)
     onboarding_done: bool | None = None
+    full_name: str | None = Field(default=None, max_length=80)
+    gender: Literal["perempuan", "laki-laki", "tidak_disebutkan"] | None = None
+    avatar_kind: Literal["character", "photo"] | None = None
+    avatar_character: str | None = Field(default=None, max_length=20)
+
+    @field_validator("display_name", "full_name")
+    @classmethod
+    def strip(cls, v: str | None) -> str | None:
+        return " ".join(v.split()) if isinstance(v, str) else v
+
+
+class PreferencesPatch(BaseModel):
+    music_enabled: bool | None = None
+    music_volume: float | None = Field(default=None, ge=0, le=1)
+    sfx_enabled: bool | None = None
+    sfx_volume: float | None = Field(default=None, ge=0, le=1)
+    muted: bool | None = None
+    voice_greeting: bool | None = None
 
 
 class ChangePassword(BaseModel):

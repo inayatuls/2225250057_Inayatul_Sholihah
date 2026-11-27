@@ -54,7 +54,7 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-for r in (auth.router, me.router, classes.router, learning.router, modeling.router, teacher.router):
+for r in (auth.router, me.router, me.users_router, classes.router, learning.router, modeling.router, teacher.router):
     api.include_router(r)
 app.include_router(api)
 

@@ -8,7 +8,8 @@ import { IconCopy } from '../../components/ui/Icons';
 import { MISCONCEPTION_NAMES } from '../../content/steps';
 import { api, download, errorMessage } from '../../lib/api';
 import { LITERACY_LABEL } from '../../content/steps';
-import type { LiteracyProcess, LiteracyProcessName, LiteracyProfile } from '../../lib/types';
+import { UserAvatar } from '../profile/avatars';
+import type { AvatarCharacter, LiteracyProcess, LiteracyProcessName, LiteracyProfile } from '../../lib/types';
 import LiteracyBars from '../literacy/LiteracyBars';
 import TeacherLayout from './TeacherLayout';
 
@@ -23,6 +24,10 @@ interface Overview {
 interface StudentRow {
   id: string;
   display_name: string;
+  full_name: string | null;
+  avatar_kind: 'character' | 'photo';
+  avatar_character: AvatarCharacter | null;
+  photo_version: number;
   username: string;
   modules: { code: string; status: string; stars: number; score: number }[];
   average: number;
@@ -189,11 +194,19 @@ function Students({ classId }: { classId: string }) {
           {rows.map((s) => (
             <tr key={s.id} className={`border-t border-brand-100 ${s.needs_help ? 'bg-bad-50/60' : ''}`}>
               <td className="px-4 py-3">
-                <Link to={`/guru/kelas/${classId}/siswa/${s.id}`} className="font-semibold text-brand-700 hover:underline">
-                  {s.display_name}
-                </Link>
-                <span className="block text-xs text-ink-soft">@{s.username}</span>
-                {s.needs_help && <span className="mt-1 inline-block rounded-full bg-bad-500 px-2 text-[11px] text-white">Perlu bantuan</span>}
+                <div className="flex items-center gap-3">
+                  <UserAvatar user={s} size={36} />
+                  <div>
+                    <Link to={`/guru/kelas/${classId}/siswa/${s.id}`} className="font-semibold text-brand-700 hover:underline">
+                      {s.display_name}
+                    </Link>
+                    <span className="block text-xs text-ink-soft">
+                      @{s.username}
+                      {s.full_name ? ` · ${s.full_name}` : ''}
+                    </span>
+                    {s.needs_help && <span className="mt-1 inline-block rounded-full bg-bad-500 px-2 text-[11px] text-white">Perlu bantuan</span>}
+                  </div>
+                </div>
               </td>
               {s.modules.map((m) => (
                 <td key={m.code} className="px-2 py-3 text-center">
