@@ -53,10 +53,12 @@ Di Indonesia, kemampuan ini diukur melalui **AKM Numerasi** (Asesmen Nasional), 
 
 | Proses PISA | Level AKM | Indikator pada Materi Kartesius | Langkah Aplikasi |
 |-------------|-----------|----------------------------------|------------------|
-| **Merumuskan** (*formulate*) | Penerapan/Penalaran | Mengidentifikasi informasi penting; menentukan titik acuan, arah, satuan, dan skala; memilih model yang sesuai | ① Pahami, ② Rumuskan |
-| **Menerapkan** (*employ*) | Pemahaman/Penerapan | Menghitung koordinat, jarak, luas, keliling; menggambar titik dan garis | ③ Selesaikan |
-| **Menafsirkan & mengevaluasi** (*interpret/evaluate*) | Penalaran | Mengembalikan hasil ke konteks (arah mata angin, meter); menilai kewajaran; memilih alasan | ④ Tafsirkan, ⑤ Periksa |
-| **Penalaran matematis** (inti) | Penalaran | Memberi alasan, membandingkan rute, menarik kesimpulan | Pertanyaan "Mengapa?" di langkah ⑤ |
+| **Penalaran matematis** (*mathematical reasoning*) | Penalaran | Memberi alasan, membandingkan, menarik kesimpulan umum (mis. tanda koordinat di kuadran), menilai kewajaran | ⑤ Periksa; set grafik **G1** |
+| **Merumuskan** (*formulate*) | Penerapan/Penalaran | Mengidentifikasi informasi penting; menentukan titik acuan, arah, satuan, dan skala; memilih model yang sesuai | ① Pahami, ② Rumuskan; set grafik **G2** |
+| **Menerapkan** (*employ*) | Pemahaman/Penerapan | Menghitung koordinat, jarak, luas, keliling; menaruh dan membaca titik | ③ Selesaikan; set grafik **G3** |
+| **Menafsirkan & mengevaluasi** (*interpret/evaluate*) | Penalaran | Mengembalikan hasil ke konteks (arah mata angin, meter); mengevaluasi pekerjaan orang lain | ④ Tafsirkan; set grafik **G4** |
+
+Profil literasi (§9.2) menampilkan **keempat** indikator di atas. Kode proses di data: `reasoning`, `formulate`, `employ`, `interpret`.
 
 ### 2.3 Konteks Soal
 
@@ -165,6 +167,20 @@ describeModel(model)       → notasi matematika yang mudah dibaca, mis. "B = (�
 | **F-24** | **Stimulus Literasi** | Satu stimulus (denah, peta, tabel, cerita) dengan 3–5 pertanyaan bertingkat (pemahaman → penerapan → penalaran), bergaya AKM | Must |
 | **F-25** | **Profil Literasi** | Grafik kemampuan siswa per proses (Merumuskan, Menerapkan, Menafsirkan) dan per level kognitif; tampil untuk siswa (sederhana) dan guru (rinci) | Should |
 | **F-26** | **Kartu Model** | Ringkasan tiap model: kapan dipakai, notasi, contoh singkat; dapat dibuka kapan saja sebagai referensi | Must |
+| **F-28** | **Literasi Grafik Interaktif** | 4 set soal (G1–G4), satu per indikator literasi, dikerjakan langsung di bidang Kartesius (lihat §6.2) | Must |
+
+### 6.2 Literasi Grafik Interaktif (F-28)
+
+Set G1–G4 ada di halaman **Latihan**, selalu terbuka, masing-masing 6 soal. Soal dijawab satu kali; setelah dikumpulkan siswa langsung melihat benar/salah, jawaban benar di grafik (lingkaran hijau), pembahasan, dan cara penyelesaian.
+
+| Set | Indikator | Contoh aktivitas |
+|-----|-----------|------------------|
+| G1 | Penalaran Matematis | Taruh dua titik berjarak 3 dari sumbu X di kuadran berbeda; tentukan titik D jajargenjang |
+| G2 | Merumuskan | Ubah denah kelas/kebun/rute bus menjadi titik pada bidang |
+| G3 | Menerapkan | Taruh titik A, B, C; bentuk persegi panjang; jarak titik ke kedua sumbu |
+| G4 | Menafsirkan & Mengevaluasi | Baca peta, hitung jarak sebenarnya, temukan titik yang salah ditaruh |
+
+Kanvas interaktif: ketuk/klik untuk menaruh titik berlabel (A, B, C…), seret atau tombol panah untuk memindah, hapus per titik, isian X–Y sebagai alternatif, zoom +/− dengan geser tampilan, label kuadran I–IV. Titik disimpan dalam koordinat bidang sehingga tidak bergeser saat ukuran layar atau zoom berubah (`frontend/src/lib/math/viewport.ts`, diuji).
 
 ### 6.1 Alur Pemodel Bebas (F-23)
 
@@ -310,3 +326,4 @@ Pengurangan skor karena hint berlaku **per langkah**: hint level 1/2/3 menurunka
 | Versi | Tanggal | Penyusun | Perubahan |
 |-------|---------|----------|-----------|
 | 1.0 | 10-11-2026 | Inayatul Sholihah | Draf awal: literasi & pemodelan |
+| 1.1 | 27-11-2026 | Inayatul Sholihah | Indikator ke-4 Penalaran Matematis; Literasi Grafik Interaktif G1–G4 (F-28) |

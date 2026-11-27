@@ -29,6 +29,10 @@
 | `numeric` | Isian angka | Isi bilangan (mis. jarak ke sumbu) | Bilangan |
 | `quadrant` | Kuadran | Ketuk kuadran pada kanvas | I/II/III/IV/sumbu |
 | `story` | Soal cerita terstruktur | Kombinasi panel + salah satu tipe di atas | Sesuai sub-tipe |
+| `place_points` | Taruh beberapa titik berlabel | Ketuk/ketik titik berurutan A, B, C…; bisa membentuk bangun (`canvas.polygon`) | Setiap label di koordinat yang benar |
+| `point_in_region` | Taruh titik yang memenuhi syarat | Ketuk titik; **banyak jawaban benar** | Syarat `constraints` (kuadran, \|x\|, \|y\|, kuadran berbeda) |
+| `identify_point` | Pilih titik pada grafik | Ketuk salah satu titik yang diberikan (mis. "yang salah ditaruh") | Label titik |
+| `numeric_multi` | Beberapa isian angka | Isi beberapa kolom sekaligus (mis. jarak ke sumbu X dan Y) | Setiap nilai benar |
 | `modeling` | Lab Pemodelan | 5 langkah: tandai informasi, susun model, selesaikan, tafsirkan, periksa | Skor per langkah (lihat 3.3) |
 | `literacy_item` | Butir stimulus literasi | Salah satu tipe di atas, terikat pada satu `stimulus` | Sesuai sub-tipe + alasan (opsional) |
 
@@ -194,6 +198,12 @@ Butir-butir stimulus adalah soal bertipe `literacy_item` dengan field `stimulus_
 | `quadrant` | Label sama |
 | `modeling` | Per langkah: ① semua token penting `known`/`asked` tertandai (token pengecoh mengurangi skor); ② model setara `model_key`; ③ hasil = `solve_key`; ④ opsi tafsiran benar; ⑤ alasan benar |
 | `literacy_item` | Sesuai sub-tipe; butir penalaran: jawaban **dan** alasan benar = 100, hanya jawaban benar = 50 |
+| `place_points` | Setiap label (`answer.points[].label`) tepat di koordinatnya; umpan balik menyebut titik yang salah/belum ditaruh |
+| `point_in_region` | Semua titik memenuhi `answer.constraints` (`count`, `quadrant`, `in_quadrant`, `abs_x`, `abs_y`, `x`, `y`, `distinct_quadrants`). `answer.points` = satu contoh jawaban benar untuk ditampilkan |
+| `identify_point` | `answer.label` sama dengan titik yang diketuk |
+| `numeric_multi` | Semua `answer.values` benar (toleransi 0,01); nilai tertukar → `swap_code` (mis. MK-5) |
+
+Validator seed (`python -m app.seed --validate`) memastikan contoh jawaban setiap soal grafik lolos pemeriksaan otomatis ini.
 
 **Cek titik pada garis** (dipakai di `draw_line`): titik (x, y) berada pada garis melalui (x1, y1) dan (x2, y2) jika `(x2 − x1)(y − y1) − (y2 − y1)(x − x1) = 0`.
 

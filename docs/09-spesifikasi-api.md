@@ -45,7 +45,8 @@
 | POST | `/classes/{id}/members/{student_id}/reset-password` | 👩‍🏫 | Reset kata sandi siswa |
 | GET | `/modules` | 🧑‍🎓 | Daftar modul materi (M1–M6) + status progres siswa |
 | GET | `/practice-levels` | 🧑‍🎓 | Level Latihan Soal (L1 Mudah, L2 Sedang, L3 Sulit); selalu terbuka berurutan |
-| POST | `/practice-levels/{code}/start` | 🧑‍🎓 | Mulai/ulangi sesi latihan (petunjuk level itu direset) |
+| GET | `/graph-sets` | 🧑‍🎓 | Set Literasi Grafik G1–G4 (satu per indikator literasi); selalu terbuka |
+| POST | `/practice-levels/{code}/start` | 🧑‍🎓 | Mulai/ulangi sesi latihan atau set grafik (petunjuk set itu direset) |
 | GET | `/modules/{code}` | 🧑‍🎓 | Detail modul + segmen materi |
 | GET | `/modules/{code}/questions` | 🧑‍🎓 | Soal modul (tanpa kunci) |
 | GET | `/questions/{id}/hints/{level}` | 🧑‍🎓 | Ambil hint (dicatat) |

@@ -60,11 +60,17 @@ async def list_practice_levels(user: Student, db: DB) -> list[dict[str, Any]]:
     return await module_overview(db, user.id, kind="practice")
 
 
+@router.get("/graph-sets")
+async def list_graph_sets(user: Student, db: DB) -> list[dict[str, Any]]:
+    """Set soal grafik interaktif per indikator literasi matematika (G1–G4) — selalu terbuka."""
+    return await module_overview(db, user.id, kind="graph")
+
+
 @router.post("/practice-levels/{code}/start", status_code=204)
 async def start_practice_level(code: str, user: Student, db: DB) -> None:
     """Mulai/ulangi latihan: petunjuk yang pernah dibuka di level ini direset agar skor sesi baru adil."""
     m = await get_module(db, code)
-    if m.kind != "practice":
+    if m.kind not in ("practice", "graph"):
         raise not_found("Level latihan tidak ditemukan.")
     await ensure_unlocked(db, user, code)
     qids = select(Question.id).where(Question.module_id == m.id)
@@ -201,7 +207,7 @@ async def submit_attempt(body: AttemptIn, user: Student, db: DB) -> dict[str, An
     prog = await recompute(db, user.id, q.module_id)
     await db.commit()
     # Latihan Soal: satu kali jawab per soal, pembahasan langsung ditampilkan.
-    reveal = result.is_correct or attempt_number >= MAX_TRIES_BEFORE_REVEAL or m.kind == "practice"
+    reveal = result.is_correct or attempt_number >= MAX_TRIES_BEFORE_REVEAL or m.kind in ("practice", "graph")
     return {
         "is_correct": result.is_correct,
         "score": result.score,

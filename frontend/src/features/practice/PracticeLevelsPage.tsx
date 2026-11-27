@@ -122,9 +122,68 @@ export default function PracticeLevelsPage() {
         })}
       </ul>
 
+      <GraphSets />
+
       <p className="mt-6 text-center text-xs text-ink-soft">
         Setiap soal dijawab satu kali. Setelah menjawab, kamu langsung melihat benar/salah beserta pembahasannya.
       </p>
     </Screen>
+  );
+}
+
+/** Ikon & warna tiap indikator literasi matematika (set G1–G4). */
+const GRAPH_STYLE: Record<string, { emoji: string; indicator: string; chip: string }> = {
+  G1: { emoji: '🧠', indicator: 'Mathematical Reasoning', chip: 'bg-amber-50 text-amber-800' },
+  G2: { emoji: '🧩', indicator: 'Formulating', chip: 'bg-brand-50 text-brand-700' },
+  G3: { emoji: '✏️', indicator: 'Employing', chip: 'bg-teal-400/15 text-teal-700' },
+  G4: { emoji: '💬', indicator: 'Interpreting & Evaluating', chip: 'bg-bad-50 text-bad-700' },
+};
+
+/** Literasi Grafik: soal interaktif di bidang Kartesius per indikator literasi (selalu terbuka). */
+function GraphSets() {
+  const { data, error, isLoading, refetch } = useQuery({
+    queryKey: ['graph-sets'],
+    queryFn: () => api.get<ModuleSummary[]>('/graph-sets'),
+  });
+  return (
+    <section className="mt-8" aria-labelledby="literasi-grafik">
+      <h2 id="literasi-grafik" className="text-lg font-semibold">
+        📈 Literasi Grafik Interaktif
+      </h2>
+      <p className="mb-4 text-sm text-ink-muted">
+        Taruh, pilih, dan baca titik langsung di bidang Kartesius. Satu set untuk setiap indikator literasi matematika.
+      </p>
+      {isLoading && <Spinner />}
+      {error && <ErrorBox message={errorMessage(error)} onRetry={() => void refetch()} />}
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {data?.map((s) => {
+          const st = GRAPH_STYLE[s.code] ?? GRAPH_STYLE.G1;
+          const completed = s.progress.status === 'completed';
+          const started = s.progress.status !== 'not_started';
+          return (
+            <li key={s.code} className="flex flex-col rounded-card border-2 border-brand-100 bg-white p-4">
+              <div className="flex items-start justify-between gap-2">
+                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-xl ${st.chip}`}>{st.emoji}</span>
+                <Stars count={s.progress.stars} />
+              </div>
+              <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-accent-500">
+                {s.code} · {st.indicator}
+              </p>
+              <p className="font-semibold">{s.title}</p>
+              <p className="text-sm text-ink-muted">
+                {s.question_count} soal · ± {s.minutes} menit
+              </p>
+              {started && <p className="mt-1 text-xs text-ink-muted">Skor terbaik: {s.progress.best_score}</p>}
+              <Link
+                to={`/latihan/${s.code}`}
+                className="mt-3 flex min-h-[48px] items-center justify-center rounded-2xl bg-brand-600 font-semibold text-white transition hover:bg-brand-700"
+              >
+                {completed ? '🔁 Ulangi' : 'Mulai'}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

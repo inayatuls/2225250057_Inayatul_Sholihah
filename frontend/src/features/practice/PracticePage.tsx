@@ -70,6 +70,7 @@ export default function PracticePage({ mode = 'module' }: { mode?: 'module' | 'l
     } else {
       void qc.invalidateQueries({ queryKey: ['modules'] });
       void qc.invalidateQueries({ queryKey: ['practice-levels'] });
+      void qc.invalidateQueries({ queryKey: ['graph-sets'] });
       const summary: PracticeSummary = {
         code,
         title: mod.data?.title ?? code,

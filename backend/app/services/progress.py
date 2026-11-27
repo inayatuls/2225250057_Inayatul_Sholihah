@@ -91,7 +91,8 @@ async def module_overview(db: AsyncSession, student_id: str, kind: str | None = 
         p = progs.get(m.id)
         status = p.status if p else "not_started"
         mkind = m.kind or "module"
-        seq = True if mkind == "practice" else sequential
+        # latihan: selalu berurutan; set grafik literasi: selalu terbuka; modul: ikut pengaturan kelas
+        seq = True if mkind == "practice" else False if mkind == "graph" else sequential
         if seq and not prev_done.get(mkind, True) and status == "not_started":
             status = "locked"
         prev_done[mkind] = bool(p and p.status == "completed")

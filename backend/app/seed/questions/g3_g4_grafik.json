@@ -1,0 +1,182 @@
+[
+  {
+    "slug": "g3-01", "module": "G3", "type": "place_points", "difficulty": 1, "objective": "TP-2",
+    "literacy": { "process": "employ", "level": "knowing", "context": "scientific" },
+    "prompt": "Taruh titik A(−4, 3), B(2, 5), dan C(5, −2) pada bidang Kartesius.",
+    "highlights": ["A(−4, 3)", "B(2, 5)", "C(5, −2)"],
+    "canvas": { "max_points": 3, "labels": ["A", "B", "C"] },
+    "hints": ["Taruh berurutan: titik pertama menjadi A, kedua B, ketiga C."],
+    "answer": { "points": [{ "label": "A", "x": -4, "y": 3 }, { "label": "B", "x": 2, "y": 5 }, { "label": "C", "x": 5, "y": -2 }] },
+    "feedback": { "correct": "Tepat! Ketiga titik sudah di posisi yang benar." },
+    "explanation": "A: 4 ke kiri, 3 ke atas. B: 2 ke kanan, 5 ke atas. C: 5 ke kanan, 2 ke bawah.",
+    "solution_steps": ["A(−4, 3): dari O geser 4 ke kiri, lalu 3 ke atas.", "B(2, 5): geser 2 ke kanan, lalu 5 ke atas.", "C(5, −2): geser 5 ke kanan, lalu 2 ke bawah."]
+  },
+  {
+    "slug": "g3-02", "module": "G3", "type": "read_point", "difficulty": 1, "objective": "TP-2",
+    "literacy": { "process": "employ", "level": "knowing", "context": "scientific" },
+    "prompt": "Tuliskan koordinat titik K berdasarkan posisinya pada grafik.",
+    "canvas": { "given_points": [{ "x": -6, "y": -4, "label": "K" }] },
+    "hints": ["Hitung langkah dari O ke K: mendatar dulu, baru tegak."],
+    "answer": { "x": -6, "y": -4 },
+    "feedback": { "correct": "Tepat! K(−6, −4)." },
+    "explanation": "K berada 6 satuan ke kiri dan 4 satuan ke bawah dari O, jadi K(−6, −4).",
+    "solution_steps": ["Dari O ke K: 6 langkah ke kiri, jadi x = −6.", "Lalu 4 langkah ke bawah, jadi y = −4.", "Koordinat K = (−6, −4)."]
+  },
+  {
+    "slug": "g3-03", "module": "G3", "type": "numeric_multi", "difficulty": 2, "objective": "TP-3",
+    "literacy": { "process": "employ", "level": "applying", "context": "scientific" },
+    "prompt": "Perhatikan titik P(−5, 3). Tentukan jarak P ke sumbu X dan jarak P ke sumbu Y.",
+    "highlights": ["P(−5, 3)"],
+    "canvas": { "given_points": [{ "x": -5, "y": 3, "label": "P" }] },
+    "fields": [
+      { "key": "x_axis", "label": "Jarak P ke sumbu X", "unit": "satuan" },
+      { "key": "y_axis", "label": "Jarak P ke sumbu Y", "unit": "satuan" }
+    ],
+    "hints": ["Ke sumbu X: lihat |y|. Ke sumbu Y: lihat |x|."],
+    "answer": { "values": { "x_axis": 3, "y_axis": 5 }, "labels": { "x_axis": "Jarak P ke sumbu X", "y_axis": "Jarak P ke sumbu Y" }, "swap_code": "MK-5" },
+    "feedback": { "correct": "Tepat! Ke sumbu X 3 satuan, ke sumbu Y 5 satuan." },
+    "explanation": "Jarak ke sumbu X = |y| = |3| = 3 satuan. Jarak ke sumbu Y = |x| = |−5| = 5 satuan.",
+    "solution_steps": ["Jarak ke sumbu X diukur tegak: |y| = |3| = 3 satuan.", "Jarak ke sumbu Y diukur mendatar: |x| = |−5| = 5 satuan.", "Jarak selalu bernilai positif."]
+  },
+  {
+    "slug": "g3-04", "module": "G3", "type": "place_points", "difficulty": 2, "objective": "TP-2",
+    "literacy": { "process": "employ", "level": "applying", "context": "scientific" },
+    "prompt": "Taruh titik A(−3, −2), B(3, −2), C(3, 2), dan D(−3, 2), lalu amati bangun yang terbentuk.",
+    "highlights": ["A(−3, −2)", "B(3, −2)", "C(3, 2)", "D(−3, 2)"],
+    "canvas": { "max_points": 4, "labels": ["A", "B", "C", "D"], "polygon": true },
+    "hints": ["Taruh berurutan A, B, C, D. Garis bangun akan tergambar otomatis."],
+    "answer": { "points": [{ "label": "A", "x": -3, "y": -2 }, { "label": "B", "x": 3, "y": -2 }, { "label": "C", "x": 3, "y": 2 }, { "label": "D", "x": -3, "y": 2 }] },
+    "feedback": { "correct": "Tepat! Keempat titik membentuk persegi panjang berukuran 6 × 4." },
+    "explanation": "Titik-titik itu membentuk persegi panjang dengan panjang |3 − (−3)| = 6 dan lebar |2 − (−2)| = 4.",
+    "solution_steps": ["Taruh A(−3, −2), B(3, −2), C(3, 2), D(−3, 2) berurutan.", "AB dan DC mendatar (6 satuan), BC dan AD tegak (4 satuan).", "Bangun yang terbentuk adalah persegi panjang 6 × 4."]
+  },
+  {
+    "slug": "g3-05", "module": "G3", "type": "numeric", "difficulty": 2, "objective": "TP-3",
+    "literacy": { "process": "employ", "level": "applying", "context": "scientific" },
+    "prompt": "Persegi panjang EFGH memiliki titik E(−2, −3), F(5, −3), G(5, 1), dan H(−2, 1). Berapa luasnya?",
+    "highlights": ["E(−2, −3)", "F(5, −3)", "G(5, 1)", "H(−2, 1)"],
+    "canvas": { "given_points": [{ "x": -2, "y": -3, "label": "E" }, { "x": 5, "y": -3, "label": "F" }, { "x": 5, "y": 1, "label": "G" }, { "x": -2, "y": 1, "label": "H" }] },
+    "unit": "satuan²",
+    "hints": ["Panjang = |x_F − x_E|, lebar = |y_G − y_F|."],
+    "answer": { "value": 28 },
+    "feedback": {
+      "correct": "Tepat! 7 × 4 = 28 satuan².",
+      "misconceptions": [{ "code": "MK-11", "match": { "value": 22 }, "message": "22 adalah keliling: 2 × (7 + 4). Yang ditanya luas: 7 × 4." }]
+    },
+    "explanation": "Panjang EF = |5 − (−2)| = 7, lebar FG = |1 − (−3)| = 4, luas = 7 × 4 = 28 satuan².",
+    "solution_steps": ["Panjang EF = |5 − (−2)| = 7 satuan.", "Lebar FG = |1 − (−3)| = 4 satuan.", "Luas = 7 × 4 = 28 satuan²."]
+  },
+  {
+    "slug": "g3-06", "module": "G3", "type": "point_in_region", "difficulty": 1, "objective": "TP-1",
+    "literacy": { "process": "employ", "level": "knowing", "context": "scientific" },
+    "prompt": "Taruh satu titik mana saja yang berada di kuadran IV.",
+    "highlights": ["kuadran IV"],
+    "canvas": { "max_points": 1 },
+    "hints": ["Kuadran IV: kanan bawah (x positif, y negatif)."],
+    "answer": { "constraints": { "count": 1, "quadrant": "IV" }, "points": [{ "x": 3, "y": -2 }] },
+    "feedback": { "correct": "Tepat! Titikmu berada di kuadran IV (+, −)." },
+    "explanation": "Setiap titik dengan x > 0 dan y < 0 berada di kuadran IV, misalnya (3, −2).",
+    "solution_steps": ["Kuadran IV memuat titik dengan x positif dan y negatif.", "Pilih x > 0 dan y < 0, misalnya (3, −2).", "Titik pada sumbu (x = 0 atau y = 0) tidak termasuk kuadran mana pun."]
+  },
+  {
+    "slug": "g4-01", "module": "G4", "type": "read_point", "difficulty": 1, "objective": "TP-6",
+    "literacy": { "process": "interpret", "level": "knowing", "context": "social" },
+    "prompt": "Pada peta desa, toko ditandai dengan titik T. Tuliskan koordinat toko.",
+    "highlights": ["titik T"],
+    "canvas": { "given_points": [{ "x": 4, "y": -2, "label": "T" }] },
+    "hints": ["Baca langkah mendatar dari O ke T, lalu langkah tegaknya."],
+    "answer": { "x": 4, "y": -2 },
+    "feedback": { "correct": "Tepat! Toko berada di (4, −2)." },
+    "explanation": "T berada 4 satuan ke kanan dan 2 satuan ke bawah dari O, jadi toko di (4, −2).",
+    "solution_steps": ["Dari O ke T: 4 langkah ke kanan, jadi x = 4.", "Lalu 2 langkah ke bawah, jadi y = −2.", "Koordinat toko = (4, −2)."]
+  },
+  {
+    "slug": "g4-02", "module": "G4", "type": "multiple_choice", "difficulty": 2, "objective": "TP-6",
+    "literacy": { "process": "interpret", "level": "applying", "context": "social" },
+    "prompt": "Pada denah, 1 satuan = 100 m. Berapa jarak sebenarnya dari A ke B?",
+    "highlights": ["1 satuan = 100 m"],
+    "canvas": { "given_points": [{ "x": -3, "y": 2, "label": "A" }, { "x": 4, "y": 2, "label": "B" }], "hide_coords": true },
+    "options": [{ "id": "a", "text": "7 m" }, { "id": "b", "text": "100 m" }, { "id": "c", "text": "700 m" }, { "id": "d", "text": "1.000 m" }],
+    "hints": ["Baca koordinat A dan B dari grafik, hitung jaraknya dalam satuan, lalu kalikan 100 m."],
+    "answer": { "option": "c" },
+    "feedback": {
+      "correct": "Tepat! 7 satuan × 100 m = 700 m.",
+      "misconceptions": [
+        { "code": "MK-12", "match": { "option": "a" }, "message": "7 masih dalam satuan denah. Kalikan dengan 100 m." },
+        { "code": "MK-11", "match": { "option": "b" }, "message": "Jarak = 4 − (−3) = 7 satuan, bukan 4 + (−3) = 1 satuan." }
+      ]
+    },
+    "explanation": "A(−3, 2) dan B(4, 2): jarak = |4 − (−3)| = 7 satuan = 7 × 100 m = 700 m.",
+    "solution_steps": ["Baca dari grafik: A(−3, 2) dan B(4, 2); y sama, jadi jaraknya mendatar.", "Jarak pada denah = |4 − (−3)| = 7 satuan.", "Jarak sebenarnya = 7 × 100 m = 700 m."]
+  },
+  {
+    "slug": "g4-03", "module": "G4", "type": "identify_point", "difficulty": 2, "objective": "TP-8",
+    "literacy": { "process": "interpret", "level": "reasoning", "context": "personal" },
+    "prompt": "Rina diminta menaruh A(2, −3), B(−3, 2), dan C(−2, −3). Hasilnya terlihat pada grafik. Ketuk titik yang posisinya SALAH.",
+    "highlights": ["A(2, −3)", "B(−3, 2)", "C(−2, −3)", "SALAH"],
+    "canvas": { "given_points": [{ "x": 2, "y": -3, "label": "A" }, { "x": -3, "y": 2, "label": "B" }, { "x": -3, "y": -2, "label": "C" }], "hide_coords": true },
+    "hints": ["Bandingkan posisi setiap titik di grafik dengan koordinat yang diminta."],
+    "answer": { "label": "C" },
+    "feedback": {
+      "correct": "Tepat! C ditaruh di (−3, −2), padahal seharusnya (−2, −3). x dan y tertukar.",
+      "generic_wrong": "Titik itu sudah berada di posisi yang benar. Periksa titik lainnya."
+    },
+    "explanation": "A di (2, −3) dan B di (−3, 2) sudah benar. C ditaruh di (−3, −2), seharusnya (−2, −3): nilai x dan y tertukar.",
+    "solution_steps": [
+      "Baca posisi di grafik: A(2, −3), B(−3, 2), C(−3, −2).",
+      "Bandingkan dengan permintaan: A dan B sudah sesuai.",
+      "C seharusnya (−2, −3) tetapi ditaruh di (−3, −2). Kesalahan: x dan y tertukar."
+    ]
+  },
+  {
+    "slug": "g4-04", "module": "G4", "type": "numeric_multi", "difficulty": 2, "objective": "TP-3",
+    "literacy": { "process": "interpret", "level": "applying", "context": "social" },
+    "prompt": "Pada peta, jalan raya digambarkan sebagai sumbu X dan sungai sebagai sumbu Y. Rumah R berada di (−6, −2). Berapa jarak rumah ke jalan raya dan ke sungai?",
+    "highlights": ["jalan raya", "sumbu X", "sungai", "sumbu Y", "(−6, −2)"],
+    "canvas": { "given_points": [{ "x": -6, "y": -2, "label": "R" }] },
+    "fields": [
+      { "key": "x_axis", "label": "Jarak ke jalan raya (sumbu X)", "unit": "satuan" },
+      { "key": "y_axis", "label": "Jarak ke sungai (sumbu Y)", "unit": "satuan" }
+    ],
+    "hints": ["Jalan raya = sumbu X → lihat |y|. Sungai = sumbu Y → lihat |x|."],
+    "answer": { "values": { "x_axis": 2, "y_axis": 6 }, "labels": { "x_axis": "Jarak ke jalan raya", "y_axis": "Jarak ke sungai" }, "swap_code": "MK-5" },
+    "feedback": { "correct": "Tepat! Rumah 2 satuan dari jalan raya dan 6 satuan dari sungai." },
+    "explanation": "Jarak ke jalan raya (sumbu X) = |−2| = 2 satuan. Jarak ke sungai (sumbu Y) = |−6| = 6 satuan.",
+    "solution_steps": ["Tafsirkan peta: jalan raya = sumbu X, sungai = sumbu Y.", "Jarak ke sumbu X = |y| = |−2| = 2 satuan.", "Jarak ke sumbu Y = |x| = |−6| = 6 satuan."]
+  },
+  {
+    "slug": "g4-05", "module": "G4", "type": "multiple_choice", "difficulty": 3, "objective": "TP-8",
+    "literacy": { "process": "interpret", "level": "reasoning", "context": "personal" },
+    "prompt": "Budi menyimpulkan: \"Titik (−4, 5) berjarak 4 satuan dari sumbu X.\" Pendapat yang tepat tentang kesimpulan Budi adalah …",
+    "highlights": ["(−4, 5)", "4 satuan dari sumbu X"],
+    "options": [
+      { "id": "a", "text": "Benar, karena x = −4." },
+      { "id": "b", "text": "Salah, jarak ke sumbu X adalah |y| = 5 satuan." },
+      { "id": "c", "text": "Salah, jaraknya −4 satuan." },
+      { "id": "d", "text": "Benar, karena jarak selalu dilihat dari x." }
+    ],
+    "hints": ["Jarak ke sumbu X diukur naik-turun."],
+    "answer": { "option": "b" },
+    "feedback": {
+      "correct": "Tepat! Budi memakai x, padahal jarak ke sumbu X dilihat dari |y| = 5.",
+      "misconceptions": [
+        { "code": "MK-5", "match": { "option": "a" }, "message": "x = −4 menunjukkan jarak ke sumbu Y, bukan ke sumbu X." },
+        { "code": "MK-2", "match": { "option": "c" }, "message": "Jarak tidak pernah negatif." }
+      ]
+    },
+    "explanation": "Jarak titik (−4, 5) ke sumbu X adalah |y| = 5 satuan. Budi keliru memakai nilai x.",
+    "solution_steps": ["Jarak ke sumbu X diukur tegak, jadi pakai nilai y.", "|y| = |5| = 5 satuan, bukan 4.", "Kesimpulan Budi salah karena ia memakai x (jarak ke sumbu Y)."]
+  },
+  {
+    "slug": "g4-06", "module": "G4", "type": "point_in_region", "difficulty": 2, "objective": "TP-6",
+    "literacy": { "process": "interpret", "level": "applying", "context": "social" },
+    "prompt": "Sebuah lampu harus dipasang di daerah dengan x positif dan y negatif, tepat 4 satuan dari sumbu X. Taruh satu titik lampu yang memenuhi.",
+    "highlights": ["x positif", "y negatif", "4 satuan dari sumbu X"],
+    "canvas": { "max_points": 1 },
+    "hints": ["x positif dan y negatif = kuadran IV. Jarak ke sumbu X = |y|."],
+    "answer": { "constraints": { "count": 1, "quadrant": "IV", "abs_y": 4 }, "points": [{ "x": 2, "y": -4 }] },
+    "feedback": { "correct": "Tepat! Titikmu di kuadran IV dan 4 satuan dari sumbu X." },
+    "explanation": "Syaratnya x > 0 dan y = −4. Contoh: (2, −4). Banyak jawaban benar selama x positif.",
+    "solution_steps": ["x positif dan y negatif berarti kuadran IV.", "4 satuan dari sumbu X berarti |y| = 4, dan karena negatif, y = −4.", "Pilih x positif mana saja, misalnya (2, −4)."]
+  }
+]

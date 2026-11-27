@@ -16,7 +16,7 @@ PROCESS = {
     "formulate": "formulate",
     "solve": "employ",
     "interpret": "interpret",
-    "check": "interpret",
+    "check": "reasoning",  # ⑤ Periksa: menilai kewajaran dengan alasan = penalaran matematis
 }
 MAX_TRIES = 3
 

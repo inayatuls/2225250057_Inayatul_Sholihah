@@ -1,12 +1,28 @@
-import { useCallback, useId, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as RPointerEvent } from 'react';
+import NumberField from '../../components/ui/NumberField';
 import { coordText, lineRelation, regionLabel, regionOf } from '../../lib/math/coords';
 import type { XY } from '../../lib/math/models/types';
+import {
+  ZOOMS,
+  frameSize,
+  homeView,
+  inFrame,
+  panBy,
+  snapToGrid,
+  toSvg,
+  toWorld,
+  viewBoxOf,
+  zoomStep,
+} from '../../lib/math/viewport';
+import type { Frame, View } from '../../lib/math/viewport';
 import type { Display, Quadrant } from '../../lib/types';
 
 /**
  * Bidang Kartesius interaktif (SVG).
- * Warna bermakna (CLAUDE.md §6): sumbu X biru, sumbu Y merah, titik siswa oranye, garis jawaban hijau.
+ * - Titik disimpan dalam koordinat dunia; ketukan dikonversi lewat matriks layar SVG (getScreenCTM),
+ *   jadi posisi tetap tepat di HP/laptop, saat layar diubah ukurannya, maupun saat diperbesar.
+ * - Warna bermakna (CLAUDE.md §6): sumbu X biru, sumbu Y merah, titik siswa oranye, garis/bangun jawaban hijau.
  */
 export interface CartesianCanvasProps {
   xRange?: [number, number];
@@ -18,19 +34,32 @@ export interface CartesianCanvasProps {
   onUserPointsChange?: (pts: XY[]) => void;
   /** 0 = tidak bisa menaruh titik. */
   maxPoints?: number;
+  /** Label titik siswa sesuai urutan, mis. ["A", "B", "C"]. */
+  pointLabels?: string[];
   /** Gambar garis melalui dua titik siswa. */
   userLine?: boolean;
+  /** Hubungkan titik-titik siswa menjadi bangun datar (berurutan, tertutup). */
+  userPolygon?: boolean;
+  /** Urutan label pembentuk bangun dari gabungan titik diberikan + titik siswa, mis. ["A","B","C","D"]. */
+  polygonOrder?: string[];
   onTapQuadrant?: (q: Quadrant) => void;
   selectedQuadrant?: Quadrant | null;
+  /** Mode memilih salah satu titik yang diberikan (mis. "ketuk titik yang salah"). */
+  onSelectGiven?: (label: string) => void;
+  selectedGiven?: string | null;
   /** Titik jawaban benar (hijau), ditampilkan setelah pembahasan. */
   answerPoints?: XY[];
   ariaLabel?: string;
   showControls?: boolean;
+  showQuadrantLabels?: boolean;
+  /** Kolom isian X dan Y sebagai alternatif mengetuk. */
+  showCoordInput?: boolean;
+  /** Tombol perbesar/perkecil. */
+  zoomable?: boolean;
 }
 
-const S = 40; // satuan → piksel viewBox
-
 const ARROW_COLORS = { x: '#2563EB', y: '#DC2626', other: '#6B7190' } as const;
+const TAP_SLOP_PX = 8;
 
 export default function CartesianCanvas({
   xRange = [-8, 8],
@@ -40,93 +69,194 @@ export default function CartesianCanvas({
   userPoints = [],
   onUserPointsChange,
   maxPoints = 0,
+  pointLabels,
   userLine = false,
+  userPolygon = false,
+  polygonOrder,
   onTapQuadrant,
   selectedQuadrant,
+  onSelectGiven,
+  selectedGiven,
   answerPoints,
   ariaLabel,
   showControls = true,
+  showQuadrantLabels = true,
+  showCoordInput = true,
+  zoomable = true,
 }: CartesianCanvasProps) {
   const svgRef = useRef<SVGSVGElement>(null);
-  const [selected, setSelected] = useState<number>(userPoints.length - 1);
-  const dragIdx = useRef<number | null>(null);
   const uid = useId().replace(/:/g, '');
-  const [xmin, xmax] = xRange;
-  const [ymin, ymax] = yRange;
-  const W = (xmax - xmin + 1) * S;
-  const H = (ymax - ymin + 1) * S;
-  const tx = (x: number) => (x - xmin + 0.5) * S;
-  const ty = (y: number) => (ymax - y + 0.5) * S;
-  const interactive = maxPoints > 0 && !!onUserPointsChange;
-  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-
-  const toWorld = useCallback(
-    (e: RPointerEvent<SVGSVGElement>): [number, number] | null => {
-      const svg = svgRef.current;
-      const ctm = svg?.getScreenCTM();
-      if (!svg || !ctm) return null;
-      const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
-      return [pt.x / S - 0.5 + xmin, ymax - (pt.y / S - 0.5)];
-    },
-    [xmin, ymax],
+  const frame: Frame = useMemo(
+    () => ({ xmin: xRange[0], xmax: xRange[1], ymin: yRange[0], ymax: yRange[1] }),
+    [xRange, yRange],
   );
+  const { xmin, xmax, ymin, ymax } = frame;
+  const { W, H } = frameSize(frame);
+  const [view, setView] = useState<View>(() => homeView(frame));
+  const [selected, setSelected] = useState<number>(userPoints.length - 1);
+  const [typed, setTyped] = useState<[number | null, number | null]>([null, null]);
+  const [typeOpen, setTypeOpen] = useState(false);
+  const [typeMsg, setTypeMsg] = useState<string | null>(null);
 
-  const snap = (w: [number, number]): XY => [
-    clamp(Math.round(w[0]), xmin, xmax),
-    clamp(Math.round(w[1]), ymin, ymax),
-  ];
+  /** Gestur aktif: seret titik, geser tampilan, atau ketuk yang belum diputuskan. */
+  const gesture = useRef<
+    | { kind: 'drag'; idx: number }
+    | { kind: 'pending'; x: number; y: number; world: [number, number]; start: View; id: number }
+    | { kind: 'pan'; x: number; y: number; start: View }
+    | null
+  >(null);
 
-  function onPointerDown(e: RPointerEvent<SVGSVGElement>) {
-    const w = toWorld(e);
-    if (!w) return;
-    if (onTapQuadrant) {
-      const [x, y] = w;
-      if (Math.abs(x) < 0.3 || Math.abs(y) < 0.3) return;
-      onTapQuadrant(x > 0 ? (y > 0 ? 'I' : 'IV') : y > 0 ? 'II' : 'III');
-      return;
+  const interactive = maxPoints > 0 && !!onUserPointsChange;
+  const box = viewBoxOf(frame, view);
+  const zoomed = view.zoom > 1;
+  // Ukuran teks dikompensasi agar tidak membesar berlebihan saat diperbesar.
+  const fs = (n: number) => n / Math.sqrt(view.zoom);
+  const clampI = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+  const tx = (x: number) => toSvg(frame, x, 0)[0];
+  const ty = (y: number) => toSvg(frame, 0, y)[1];
+  const labelOf = (i: number) => pointLabels?.[i] ?? '';
+
+  function eventToWorld(e: { clientX: number; clientY: number }): [number, number] | null {
+    const svg = svgRef.current;
+    const ctm = svg?.getScreenCTM();
+    if (!svg || !ctm) return null;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+    return toWorld(frame, p.x, p.y);
+  }
+
+  function nearestGiven(w: [number, number]): string | null {
+    let best: { label: string; d: number } | null = null;
+    for (const p of display?.points ?? []) {
+      const d = Math.hypot(p.x - w[0], p.y - w[1]);
+      if (p.label && d < 0.8 && (!best || d < best.d)) best = { label: p.label, d };
     }
-    if (!interactive) return;
-    const near = userPoints.findIndex((p) => Math.hypot(p[0] - w[0], p[1] - w[1]) < 0.7);
-    const s = snap(w);
+    return best?.label ?? null;
+  }
+
+  /** Taruh titik baru (atau pindahkan titik terpilih bila jumlah maksimum tercapai). */
+  function placeAt(s: XY): number | null {
+    if (!interactive) return null;
     let next = [...userPoints];
     let idx: number;
-    if (near >= 0) {
-      idx = near;
-    } else if (userPoints.length < maxPoints) {
+    if (userPoints.length < maxPoints) {
       next = [...userPoints, s];
       idx = next.length - 1;
     } else {
-      idx = maxPoints === 1 ? 0 : clamp(selected, 0, userPoints.length - 1);
+      idx = maxPoints === 1 ? 0 : clampI(selected, 0, userPoints.length - 1);
       next[idx] = s;
     }
     setSelected(idx);
-    dragIdx.current = idx;
-    e.currentTarget.setPointerCapture(e.pointerId);
     onUserPointsChange?.(next);
+    return idx;
+  }
+
+  function onPointerDown(e: RPointerEvent<SVGSVGElement>) {
+    const w = eventToWorld(e);
+    if (!w) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    if (onTapQuadrant && !zoomed) {
+      if (Math.abs(w[0]) < 0.3 || Math.abs(w[1]) < 0.3) return;
+      onTapQuadrant(w[0] > 0 ? (w[1] > 0 ? 'I' : 'IV') : w[1] > 0 ? 'II' : 'III');
+      return;
+    }
+    if (interactive) {
+      const near = userPoints.findIndex((p) => Math.hypot(p[0] - w[0], p[1] - w[1]) < 0.7);
+      if (near >= 0) {
+        setSelected(near);
+        gesture.current = { kind: 'drag', idx: near };
+        return;
+      }
+      if (!zoomed) {
+        // Tampilan penuh: titik langsung muncul dan bisa langsung diseret.
+        const idx = placeAt(snapToGrid(frame, w));
+        if (idx !== null) gesture.current = { kind: 'drag', idx };
+        return;
+      }
+    }
+    // Diperbesar / mode pilih: ketuk = aksi, seret = geser tampilan.
+    gesture.current = { kind: 'pending', x: e.clientX, y: e.clientY, world: w, start: view, id: e.pointerId };
   }
 
   function onPointerMove(e: RPointerEvent<SVGSVGElement>) {
-    if (dragIdx.current === null || !interactive) return;
-    const w = toWorld(e);
-    if (!w) return;
-    const s = snap(w);
-    const cur = userPoints[dragIdx.current];
-    if (cur && cur[0] === s[0] && cur[1] === s[1]) return;
-    const next = [...userPoints];
-    next[dragIdx.current] = s;
-    onUserPointsChange?.(next);
+    const g = gesture.current;
+    if (!g) return;
+    if (g.kind === 'drag') {
+      if (!interactive) return;
+      const w = eventToWorld(e);
+      if (!w) return;
+      const s = snapToGrid(frame, w);
+      const cur = userPoints[g.idx];
+      if (cur && cur[0] === s[0] && cur[1] === s[1]) return;
+      const next = [...userPoints];
+      next[g.idx] = s;
+      onUserPointsChange?.(next);
+      return;
+    }
+    const startX = g.x;
+    const startY = g.y;
+    if (g.kind === 'pending' && Math.hypot(e.clientX - startX, e.clientY - startY) > TAP_SLOP_PX && zoomed) {
+      gesture.current = { kind: 'pan', x: startX, y: startY, start: g.start };
+    }
+    const cur = gesture.current;
+    if (cur?.kind === 'pan') {
+      const rect = svgRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const startBox = viewBoxOf(frame, cur.start);
+      setView(panBy(frame, cur.start, e.clientX - cur.x, e.clientY - cur.y, startBox, rect.width, rect.height));
+    }
   }
 
-  function endDrag() {
-    dragIdx.current = null;
+  function onPointerUp() {
+    const g = gesture.current;
+    gesture.current = null;
+    if (!g || g.kind !== 'pending') return;
+    // Ketukan (bukan geser)
+    if (onTapQuadrant) {
+      const [x, y] = g.world;
+      if (Math.abs(x) >= 0.3 && Math.abs(y) >= 0.3) onTapQuadrant(x > 0 ? (y > 0 ? 'I' : 'IV') : y > 0 ? 'II' : 'III');
+      return;
+    }
+    if (onSelectGiven) {
+      const label = nearestGiven(g.world);
+      if (label) onSelectGiven(label);
+      return;
+    }
+    if (interactive) placeAt(snapToGrid(frame, g.world));
   }
 
   function nudge(dx: number, dy: number) {
     if (!interactive || userPoints.length === 0) return;
-    const i = clamp(selected, 0, userPoints.length - 1);
+    const i = clampI(selected, 0, userPoints.length - 1);
     const next = [...userPoints];
-    next[i] = [clamp(next[i][0] + dx, xmin, xmax), clamp(next[i][1] + dy, ymin, ymax)];
+    next[i] = [clampI(next[i][0] + dx, xmin, xmax), clampI(next[i][1] + dy, ymin, ymax)];
     onUserPointsChange?.(next);
+  }
+
+  function removeSelected() {
+    if (!interactive || userPoints.length === 0) return;
+    const i = clampI(selected, 0, userPoints.length - 1);
+    onUserPointsChange?.(userPoints.filter((_, j) => j !== i));
+    setSelected(Math.min(i, userPoints.length - 2));
+  }
+
+  function placeTyped() {
+    const [x, y] = typed;
+    if (x === null || y === null || !Number.isInteger(x) || !Number.isInteger(y)) {
+      setTypeMsg('Isi x dan y dengan bilangan bulat.');
+      return;
+    }
+    if (!inFrame(frame, x, y)) {
+      setTypeMsg(`Koordinat harus di antara ${xmin} dan ${xmax}.`.replace(/-/g, '−'));
+      return;
+    }
+    setTypeMsg(null);
+    placeAt([x, y]);
+    setTyped([null, null]);
+  }
+
+  function zoom(dir: 1 | -1) {
+    const focus = interactive && userPoints.length ? userPoints[clampI(selected, 0, userPoints.length - 1)] : undefined;
+    setView((v) => zoomStep(frame, v, dir, focus));
   }
 
   // ------------------------------------------------------------ gambar
@@ -135,13 +265,13 @@ export default function CartesianCanvas({
   for (let x = xmin; x <= xmax; x++) xs.push(x);
   const ys: number[] = [];
   for (let y = ymin; y <= ymax; y++) ys.push(y);
-  const step = xmax - xmin > 16 ? 2 : 1;
+  const step = xmax - xmin > 16 && !zoomed ? 2 : 1;
 
   const quadRect = (q: Quadrant) => {
-    const left = q === 'I' || q === 'IV' ? tx(0) : tx(xmin) - S / 2;
-    const right = q === 'I' || q === 'IV' ? tx(xmax) + S / 2 : tx(0);
-    const top = q === 'I' || q === 'II' ? ty(ymax) - S / 2 : ty(0);
-    const bottom = q === 'I' || q === 'II' ? ty(0) : ty(ymin) + S / 2;
+    const left = q === 'I' || q === 'IV' ? tx(0) : 0;
+    const right = q === 'I' || q === 'IV' ? W : tx(0);
+    const top = q === 'I' || q === 'II' ? 0 : ty(0);
+    const bottom = q === 'I' || q === 'II' ? ty(0) : H;
     return { x: left, y: top, width: right - left, height: bottom - top };
   };
 
@@ -156,199 +286,351 @@ export default function CartesianCanvas({
   const labelPos = (x: number, y: number) => {
     const px = tx(x);
     const py = ty(y);
-    const right = px < W - 120;
-    const up = py > 40;
-    return { x: px + (right ? 12 : -12), y: py + (up ? -12 : 24), anchor: (right ? 'start' : 'end') as 'start' | 'end' };
+    const right = px < box.x + box.w - 120 / Math.sqrt(view.zoom);
+    const up = py > box.y + 40 / Math.sqrt(view.zoom);
+    const off = 12 / Math.sqrt(view.zoom);
+    return {
+      x: px + (right ? off : -off),
+      y: py + (up ? -off : off * 2),
+      anchor: (right ? 'start' : 'end') as 'start' | 'end',
+    };
   };
 
+  // Bangun dari gabungan titik diberikan + titik siswa
+  const polygonPts: XY[] | null = useMemo(() => {
+    if (polygonOrder) {
+      const byLabel = new Map<string, XY>();
+      display?.points?.forEach((p) => p.label && byLabel.set(p.label, [p.x, p.y]));
+      userPoints.forEach((p, i) => pointLabels?.[i] && byLabel.set(pointLabels[i], p));
+      const pts = polygonOrder.map((l) => byLabel.get(l)).filter((p): p is XY => !!p);
+      return pts.length >= 2 ? pts : null;
+    }
+    if (userPolygon && userPoints.length >= 2) return userPoints;
+    return null;
+  }, [polygonOrder, userPolygon, display?.points, userPoints, pointLabels]);
+  const polygonClosed = !!polygonPts && polygonPts.length === (polygonOrder?.length ?? (userPolygon ? maxPoints : 0));
+
   const userLineOn = userLine && userPoints.length === 2;
+  const sel = clampI(selected, 0, Math.max(0, userPoints.length - 1));
+  const selPt = userPoints[sel];
   const regionText =
     interactive && userPoints.length > 0
-      ? userPoints.map((p) => `${coordText(p[0], p[1])} ${regionLabel(regionOf(p[0], p[1]))}`).join('; ')
+      ? userPoints.map((p, i) => `${labelOf(i)} ${coordText(p[0], p[1])} ${regionLabel(regionOf(p[0], p[1]))}`.trim()).join('; ')
       : '';
+  const quadrantLabelPos: Record<Quadrant, [number, number]> = {
+    I: [(tx(0) + W) / 2, ty(0) / 2],
+    II: [tx(0) / 2, ty(0) / 2],
+    III: [tx(0) / 2, (ty(0) + H) / 2],
+    IV: [(tx(0) + W) / 2, (ty(0) + H) / 2],
+  };
+  const showQuadLabels = showQuadrantLabels && xmin < 0 && xmax > 0 && ymin < 0 && ymax > 0;
 
   return (
     <div className="w-full select-none">
-      <svg
-        ref={svgRef}
-        viewBox={`0 0 ${W} ${H}`}
-        className="w-full h-auto touch-none rounded-2xl bg-white"
-        style={{ cursor: interactive || onTapQuadrant ? 'pointer' : 'default' }}
-        role="img"
-        aria-label={ariaLabel ?? (regionText ? `Bidang Kartesius. Titikmu: ${regionText}` : 'Bidang Kartesius')}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-      >
-        <defs>
-          {Object.entries(ARROW_COLORS).map(([k, c]) => (
-            <marker key={k} id={`${uid}-ah-${k}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-              <path d="M0,0 L10,5 L0,10 z" fill={c} />
-            </marker>
+      <div className="relative">
+        <svg
+          ref={svgRef}
+          viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`}
+          preserveAspectRatio="xMidYMid meet"
+          className="block h-auto w-full touch-none rounded-2xl bg-white"
+          style={{ aspectRatio: `${W} / ${H}`, cursor: interactive || onTapQuadrant || onSelectGiven ? 'pointer' : zoomed ? 'grab' : 'default' }}
+          role="img"
+          aria-label={ariaLabel ?? (regionText ? `Bidang Kartesius. Titikmu: ${regionText}` : 'Bidang Kartesius')}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => (gesture.current = null)}
+        >
+          <defs>
+            {Object.entries(ARROW_COLORS).map(([k, c]) => (
+              <marker key={k} id={`${uid}-ah-${k}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill={c} />
+              </marker>
+            ))}
+            <clipPath id={`${uid}-clip`}>
+              <rect x={0} y={0} width={W} height={H} />
+            </clipPath>
+          </defs>
+
+          {(display?.quadrant || selectedQuadrant) && (
+            <rect {...quadRect((selectedQuadrant ?? display?.quadrant) as Quadrant)} fill="#4351A8" opacity={0.12} />
+          )}
+
+          {showQuadLabels &&
+            (Object.keys(quadrantLabelPos) as Quadrant[]).map((q) => (
+              <text
+                key={q}
+                x={quadrantLabelPos[q][0]}
+                y={quadrantLabelPos[q][1]}
+                fontSize={fs(30)}
+                fontWeight={700}
+                fill="#4351A8"
+                opacity={0.13}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                pointerEvents="none"
+              >
+                {q}
+              </text>
+            ))}
+
+          {/* grid: jarak 1 satuan */}
+          {xs.map((x) => (
+            <line key={`gx${x}`} x1={tx(x)} y1={0} x2={tx(x)} y2={H} stroke="#E5E7F0" strokeWidth={1.5} />
           ))}
-          <clipPath id={`${uid}-clip`}>
-            <rect x={0} y={0} width={W} height={H} />
-          </clipPath>
-        </defs>
+          {ys.map((y) => (
+            <line key={`gy${y}`} x1={0} y1={ty(y)} x2={W} y2={ty(y)} stroke="#E5E7F0" strokeWidth={1.5} />
+          ))}
 
-        {(display?.quadrant || selectedQuadrant) && (
-          <rect {...quadRect((selectedQuadrant ?? display?.quadrant) as Quadrant)} fill="#4351A8" opacity={0.12} />
-        )}
-
-        {/* grid */}
-        {xs.map((x) => (
-          <line key={`gx${x}`} x1={tx(x)} y1={0} x2={tx(x)} y2={H} stroke="#E5E7F0" strokeWidth={1.5} />
-        ))}
-        {ys.map((y) => (
-          <line key={`gy${y}`} x1={0} y1={ty(y)} x2={W} y2={ty(y)} stroke="#E5E7F0" strokeWidth={1.5} />
-        ))}
-
-        {/* sumbu */}
-        <line x1={4} y1={ty(0)} x2={W - 4} y2={ty(0)} stroke="#2563EB" strokeWidth={3} markerEnd={`url(#${uid}-ah-x)`} markerStart={`url(#${uid}-ah-x)`} />
-        <line x1={tx(0)} y1={H - 4} x2={tx(0)} y2={4} stroke="#DC2626" strokeWidth={3} markerEnd={`url(#${uid}-ah-y)`} markerStart={`url(#${uid}-ah-y)`} />
-        <text x={W - 14} y={ty(0) - 10} fill="#2563EB" fontSize={20} fontWeight={700} textAnchor="end">x</text>
-        <text x={tx(0) + 10} y={20} fill="#DC2626" fontSize={20} fontWeight={700}>y</text>
-        {xs.filter((x) => x !== 0 && x % step === 0 && x !== xmax).map((x) => (
-          <text key={`lx${x}`} x={tx(x)} y={ty(0) + 20} fontSize={14} fill="#6B7190" textAnchor="middle">
-            {x < 0 ? `−${-x}` : x}
+          {/* sumbu */}
+          <line x1={4} y1={ty(0)} x2={W - 4} y2={ty(0)} stroke="#2563EB" strokeWidth={3} markerEnd={`url(#${uid}-ah-x)`} markerStart={`url(#${uid}-ah-x)`} />
+          <line x1={tx(0)} y1={H - 4} x2={tx(0)} y2={4} stroke="#DC2626" strokeWidth={3} markerEnd={`url(#${uid}-ah-y)`} markerStart={`url(#${uid}-ah-y)`} />
+          <text x={W - 14} y={ty(0) - 10} fill="#2563EB" fontSize={20} fontWeight={700} textAnchor="end">x</text>
+          <text x={tx(0) + 10} y={20} fill="#DC2626" fontSize={20} fontWeight={700}>y</text>
+          {xs
+            .filter((x) => x !== 0 && x % step === 0 && x !== xmax)
+            .map((x) => (
+              <text key={`lx${x}`} x={tx(x)} y={ty(0) + fs(20)} fontSize={fs(14)} fill="#6B7190" textAnchor="middle">
+                {x < 0 ? `−${-x}` : x}
+              </text>
+            ))}
+          {ys
+            .filter((y) => y !== 0 && y % step === 0 && y !== ymax)
+            .map((y) => (
+              <text key={`ly${y}`} x={tx(0) - fs(8)} y={ty(y) + fs(5)} fontSize={fs(14)} fill="#6B7190" textAnchor="end">
+                {y < 0 ? `−${-y}` : y}
+              </text>
+            ))}
+          <text x={tx(0) - fs(8)} y={ty(0) + fs(20)} fontSize={fs(14)} fill="#6B7190" textAnchor="end">
+            O
           </text>
-        ))}
-        {ys.filter((y) => y !== 0 && y % step === 0 && y !== ymax).map((y) => (
-          <text key={`ly${y}`} x={tx(0) - 8} y={ty(y) + 5} fontSize={14} fill="#6B7190" textAnchor="end">
-            {y < 0 ? `−${-y}` : y}
-          </text>
-        ))}
-        <text x={tx(0) - 8} y={ty(0) + 20} fontSize={14} fill="#6B7190" textAnchor="end">O</text>
 
-        <g clipPath={`url(#${uid}-clip)`}>
-          {display?.polygon && (
-            <polygon
-              points={display.polygon.map(([x, y]) => `${tx(x)},${ty(y)}`).join(' ')}
-              fill="#16A34A"
-              fillOpacity={0.15}
-              stroke="#16A34A"
-              strokeWidth={3}
-            />
-          )}
-          {display?.lines?.map((l, i) => <line key={`l${i}`} {...infiniteLine(l.a, l.b)} stroke="#16A34A" strokeWidth={3} />)}
-          {display?.hline !== undefined && (
-            <line x1={0} y1={ty(display.hline)} x2={W} y2={ty(display.hline)} stroke="#16A34A" strokeWidth={3} strokeDasharray="10 6" />
-          )}
-          {display?.vline !== undefined && (
-            <line x1={tx(display.vline)} y1={0} x2={tx(display.vline)} y2={H} stroke="#16A34A" strokeWidth={3} strokeDasharray="10 6" />
-          )}
-          {userLineOn && (
-            <line {...infiniteLine(userPoints[0], userPoints[1])} stroke="#16A34A" strokeWidth={3} />
-          )}
-          {display?.arrows?.map((a, i) => {
-            const kind = a.from[1] === a.to[1] ? 'x' : a.from[0] === a.to[0] ? 'y' : 'other';
-            const len = Math.abs(kind === 'x' ? a.to[0] - a.from[0] : a.to[1] - a.from[1]);
-            const mx = (tx(a.from[0]) + tx(a.to[0])) / 2;
-            const my = (ty(a.from[1]) + ty(a.to[1])) / 2;
-            return (
-              <g key={`a${i}`}>
-                <line
-                  x1={tx(a.from[0])}
-                  y1={ty(a.from[1])}
-                  x2={tx(a.to[0])}
-                  y2={ty(a.to[1])}
-                  stroke={ARROW_COLORS[kind]}
-                  strokeWidth={4}
-                  markerEnd={`url(#${uid}-ah-${kind})`}
+          <g clipPath={`url(#${uid}-clip)`}>
+            {display?.polygon && (
+              <polygon
+                points={display.polygon.map(([x, y]) => `${tx(x)},${ty(y)}`).join(' ')}
+                fill="#16A34A"
+                fillOpacity={0.15}
+                stroke="#16A34A"
+                strokeWidth={3}
+              />
+            )}
+            {polygonPts &&
+              (polygonClosed ? (
+                <polygon
+                  points={polygonPts.map(([x, y]) => `${tx(x)},${ty(y)}`).join(' ')}
+                  fill="#16A34A"
+                  fillOpacity={0.12}
+                  stroke="#16A34A"
+                  strokeWidth={3}
                 />
-                {kind !== 'other' && len > 0 && (
-                  <text
-                    x={mx + (kind === 'y' ? 10 : 0)}
-                    y={my + (kind === 'x' ? -10 : 5)}
-                    fontSize={16}
-                    fontWeight={700}
-                    fill={ARROW_COLORS[kind]}
-                    textAnchor={kind === 'y' ? 'start' : 'middle'}
-                  >
-                    {len}
+              ) : (
+                <polyline
+                  points={polygonPts.map(([x, y]) => `${tx(x)},${ty(y)}`).join(' ')}
+                  fill="none"
+                  stroke="#16A34A"
+                  strokeWidth={3}
+                  strokeDasharray="8 6"
+                />
+              ))}
+            {display?.lines?.map((l, i) => <line key={`l${i}`} {...infiniteLine(l.a, l.b)} stroke="#16A34A" strokeWidth={3} />)}
+            {display?.hline !== undefined && (
+              <line x1={0} y1={ty(display.hline)} x2={W} y2={ty(display.hline)} stroke="#16A34A" strokeWidth={3} strokeDasharray="10 6" />
+            )}
+            {display?.vline !== undefined && (
+              <line x1={tx(display.vline)} y1={0} x2={tx(display.vline)} y2={H} stroke="#16A34A" strokeWidth={3} strokeDasharray="10 6" />
+            )}
+            {userLineOn && <line {...infiniteLine(userPoints[0], userPoints[1])} stroke="#16A34A" strokeWidth={3} />}
+            {display?.arrows?.map((a, i) => {
+              const kind = a.from[1] === a.to[1] ? 'x' : a.from[0] === a.to[0] ? 'y' : 'other';
+              const len = Math.abs(kind === 'x' ? a.to[0] - a.from[0] : a.to[1] - a.from[1]);
+              const mx = (tx(a.from[0]) + tx(a.to[0])) / 2;
+              const my = (ty(a.from[1]) + ty(a.to[1])) / 2;
+              return (
+                <g key={`a${i}`}>
+                  <line x1={tx(a.from[0])} y1={ty(a.from[1])} x2={tx(a.to[0])} y2={ty(a.to[1])} stroke={ARROW_COLORS[kind]} strokeWidth={4} markerEnd={`url(#${uid}-ah-${kind})`} />
+                  {kind !== 'other' && len > 0 && (
+                    <text
+                      x={mx + (kind === 'y' ? 10 : 0)}
+                      y={my + (kind === 'x' ? -10 : 5)}
+                      fontSize={fs(16)}
+                      fontWeight={700}
+                      fill={ARROW_COLORS[kind]}
+                      textAnchor={kind === 'y' ? 'start' : 'middle'}
+                    >
+                      {len}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+          </g>
+
+          {display?.points?.map((p, i) => {
+            const lp = labelPos(p.x, p.y);
+            const text = [p.label, showDisplayCoords ? coordText(p.x, p.y) : ''].filter(Boolean).join(' ');
+            const isSel = !!onSelectGiven && selectedGiven === p.label;
+            return (
+              <g key={`p${i}`}>
+                {onSelectGiven && <circle cx={tx(p.x)} cy={ty(p.y)} r={18} fill={isSel ? '#F5678D' : '#4351A8'} opacity={isSel ? 0.3 : 0.08} />}
+                <circle cx={tx(p.x)} cy={ty(p.y)} r={8} fill={isSel ? '#E44D77' : '#475569'} />
+                {text && (
+                  <text x={lp.x} y={lp.y} fontSize={fs(16)} fontWeight={600} fill="#1E2340" textAnchor={lp.anchor} paintOrder="stroke" stroke="#fff" strokeWidth={4}>
+                    {text}
                   </text>
                 )}
               </g>
             );
           })}
-        </g>
 
-        {display?.points?.map((p, i) => {
-          const lp = labelPos(p.x, p.y);
-          const text = [p.label, showDisplayCoords ? coordText(p.x, p.y) : ''].filter(Boolean).join(' ');
-          return (
-            <g key={`p${i}`}>
-              <circle cx={tx(p.x)} cy={ty(p.y)} r={8} fill="#475569" />
-              {text && (
-                <text x={lp.x} y={lp.y} fontSize={16} fontWeight={600} fill="#1E2340" textAnchor={lp.anchor} paintOrder="stroke" stroke="#fff" strokeWidth={4}>
-                  {text}
+          {answerPoints?.map((p, i) => (
+            <circle key={`ans${i}`} cx={tx(p[0])} cy={ty(p[1])} r={11} fill="none" stroke="#16A34A" strokeWidth={4} />
+          ))}
+
+          {userPoints.map((p, i) => {
+            const lp = labelPos(p[0], p[1]);
+            const active = interactive && i === sel;
+            const label = labelOf(i);
+            return (
+              <g key={`u${i}`}>
+                {active && <circle cx={tx(p[0])} cy={ty(p[1])} r={16} fill="#F97316" opacity={0.2} />}
+                <circle cx={tx(p[0])} cy={ty(p[1])} r={9} fill="#F97316" stroke="#fff" strokeWidth={2} />
+                <text x={lp.x} y={lp.y} fontSize={fs(17)} fontWeight={700} fill="#C2410C" textAnchor={lp.anchor} paintOrder="stroke" stroke="#fff" strokeWidth={4}>
+                  {label ? `${label} ` : ''}
+                  {coordText(p[0], p[1])}
                 </text>
-              )}
-            </g>
-          );
-        })}
+              </g>
+            );
+          })}
+        </svg>
 
-        {answerPoints?.map((p, i) => (
-          <circle key={`ans${i}`} cx={tx(p[0])} cy={ty(p[1])} r={11} fill="none" stroke="#16A34A" strokeWidth={4} />
-        ))}
-
-        {userPoints.map((p, i) => {
-          const lp = labelPos(p[0], p[1]);
-          const active = interactive && i === selected;
-          return (
-            <g key={`u${i}`}>
-              {active && <circle cx={tx(p[0])} cy={ty(p[1])} r={16} fill="#F97316" opacity={0.2} />}
-              <circle cx={tx(p[0])} cy={ty(p[1])} r={9} fill="#F97316" stroke="#fff" strokeWidth={2} />
-              <text x={lp.x} y={lp.y} fontSize={17} fontWeight={700} fill="#C2410C" textAnchor={lp.anchor} paintOrder="stroke" stroke="#fff" strokeWidth={4}>
-                {coordText(p[0], p[1])}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-
-      {interactive && showControls && (
-        <div className="mt-2 flex items-center justify-between gap-2">
-          <p className="text-xs text-ink-muted min-h-[1rem]" aria-live="polite">
-            {userPoints.length === 0
-              ? 'Ketuk bidang untuk menaruh titik.'
-              : userLineOn
-                ? lineRelation(userPoints[0], userPoints[1])
-                : `Titik ${coordText(...userPoints[clamp(selected, 0, userPoints.length - 1)])} ${regionLabel(regionOf(...userPoints[clamp(selected, 0, userPoints.length - 1)]))}`}
-          </p>
-          <div className="flex shrink-0 items-center gap-1" aria-label="Geser titik">
-            {(
-              [
-                ['◀', -1, 0, 'Geser kiri'],
-                ['▲', 0, 1, 'Geser atas'],
-                ['▼', 0, -1, 'Geser bawah'],
-                ['▶', 1, 0, 'Geser kanan'],
-              ] as const
-            ).map(([icon, dx, dy, label]) => (
-              <button
-                key={label}
-                type="button"
-                aria-label={label}
-                disabled={userPoints.length === 0}
-                onClick={() => nudge(dx, dy)}
-                className="h-11 w-11 rounded-xl bg-brand-50 text-brand-700 font-bold disabled:opacity-40 active:scale-95"
-              >
-                {icon}
-              </button>
-            ))}
+        {zoomable && (
+          <div className="absolute right-2 top-2 flex flex-col gap-1" aria-label="Perbesar atau perkecil">
             <button
               type="button"
-              onClick={() => {
-                onUserPointsChange?.([]);
-                setSelected(-1);
-              }}
-              disabled={userPoints.length === 0}
-              className="h-11 rounded-xl px-3 text-sm font-semibold text-bad-700 bg-bad-50 disabled:opacity-40"
+              aria-label="Perbesar"
+              onClick={() => zoom(1)}
+              disabled={view.zoom >= ZOOMS[ZOOMS.length - 1]}
+              className="h-9 w-9 rounded-xl bg-white/95 text-lg font-bold text-brand-700 shadow disabled:opacity-40"
             >
-              Hapus
+              +
             </button>
+            <button
+              type="button"
+              aria-label="Perkecil"
+              onClick={() => zoom(-1)}
+              disabled={!zoomed}
+              className="h-9 w-9 rounded-xl bg-white/95 text-lg font-bold text-brand-700 shadow disabled:opacity-40"
+            >
+              −
+            </button>
+            {zoomed && (
+              <span className="rounded-lg bg-white/95 px-1 text-center text-[10px] font-semibold text-brand-700 shadow">{view.zoom}×</span>
+            )}
           </div>
+        )}
+      </div>
+      {zoomed && <p className="mt-1 text-center text-[11px] text-ink-muted">Geser bidang dengan jari/mouse untuk melihat bagian lain.</p>}
+
+      {interactive && showControls && (
+        <div className="mt-2 space-y-2">
+          <p className="min-h-[1rem] text-xs text-ink-muted" aria-live="polite">
+            {userPoints.length === 0
+              ? maxPoints > 1
+                ? `Ketuk bidang untuk menaruh titik${pointLabels ? ` ${pointLabels.slice(0, maxPoints).join(', ')}` : ''} (maks. ${maxPoints}).`
+                : 'Ketuk bidang untuk menaruh titik.'
+              : userLineOn
+                ? lineRelation(userPoints[0], userPoints[1])
+                : `Titik ${labelOf(sel)} ${coordText(selPt[0], selPt[1])} ${regionLabel(regionOf(selPt[0], selPt[1]))}`.replace('  ', ' ') +
+                  (maxPoints > 1 ? ` · ${userPoints.length}/${maxPoints} titik` : '')}
+          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1" aria-label="Geser titik terpilih">
+              {(
+                [
+                  ['◀', -1, 0, 'Geser kiri'],
+                  ['▲', 0, 1, 'Geser atas'],
+                  ['▼', 0, -1, 'Geser bawah'],
+                  ['▶', 1, 0, 'Geser kanan'],
+                ] as const
+              ).map(([icon, dx, dy, label]) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-label={label}
+                  disabled={userPoints.length === 0}
+                  onClick={() => nudge(dx, dy)}
+                  className="h-11 w-11 rounded-xl bg-brand-50 font-bold text-brand-700 active:scale-95 disabled:opacity-40"
+                >
+                  {icon}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={removeSelected}
+                disabled={userPoints.length === 0}
+                className="h-11 rounded-xl bg-bad-50 px-3 text-sm font-semibold text-bad-700 disabled:opacity-40"
+              >
+                Hapus titik
+              </button>
+              {maxPoints > 1 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onUserPointsChange?.([]);
+                    setSelected(-1);
+                  }}
+                  disabled={userPoints.length === 0}
+                  className="h-11 rounded-xl px-2 text-sm font-semibold text-bad-700 disabled:opacity-40"
+                >
+                  Hapus semua
+                </button>
+              )}
+            </div>
+          </div>
+          {maxPoints > 1 && userPoints.length > 1 && (
+            <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Pilih titik yang akan diubah">
+              {userPoints.map((p, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  role="radio"
+                  aria-checked={i === sel}
+                  onClick={() => setSelected(i)}
+                  className={`min-h-[36px] rounded-full border-2 px-3 text-xs font-semibold ${
+                    i === sel ? 'border-point bg-orange-50 text-orange-700' : 'border-slate-200 text-ink-muted'
+                  }`}
+                >
+                  {labelOf(i) || `#${i + 1}`} {coordText(p[0], p[1])}
+                </button>
+              ))}
+            </div>
+          )}
+          {showCoordInput && (
+            <div className="rounded-2xl bg-slate-50 p-3">
+              <button type="button" onClick={() => setTypeOpen((v) => !v)} className="text-sm font-semibold text-brand-700" aria-expanded={typeOpen}>
+                ⌨️ Atau ketik koordinat {typeOpen ? '▴' : '▾'}
+              </button>
+              {typeOpen && (
+                <div className="mt-2 flex flex-wrap items-center gap-1 text-lg font-semibold">
+                  (
+                  <NumberField label="koordinat x" value={typed[0]} onChange={(x) => setTyped([x, typed[1]])} width="w-14" />
+                  ,
+                  <NumberField label="koordinat y" value={typed[1]} onChange={(y) => setTyped([typed[0], y])} width="w-14" />)
+                  <button
+                    type="button"
+                    onClick={placeTyped}
+                    className="ml-1 h-11 rounded-xl bg-brand-600 px-3 text-sm font-semibold text-white"
+                  >
+                    {userPoints.length < maxPoints ? `Taruh${pointLabels?.[userPoints.length] ? ` ${pointLabels[userPoints.length]}` : ''}` : `Pindahkan ${labelOf(sel) || 'titik'}`}
+                  </button>
+                  {typeMsg && <span className="w-full text-xs font-normal text-bad-700">{typeMsg}</span>}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>

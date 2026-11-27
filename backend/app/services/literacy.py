@@ -9,7 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import Attempt, ModelingStepAttempt, Question
 from app.services.messages import LITERACY_LABELS, LITERACY_SUGGESTIONS
 
-PROCESSES = ["formulate", "employ", "interpret"]
+# Empat indikator literasi matematika (PISA 2022)
+PROCESSES = ["reasoning", "formulate", "employ", "interpret"]
 
 
 def category(score: int | None) -> str | None:

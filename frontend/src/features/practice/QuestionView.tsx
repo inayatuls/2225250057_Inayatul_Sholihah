@@ -30,6 +30,8 @@ export default function QuestionView({ question: q, header, onDone, isLast, sing
   const [option, setOption] = useState<string | null>(null);
   const [reason, setReason] = useState<string | null>(null);
   const [quadrant, setQuadrant] = useState<Quadrant | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [multi, setMulti] = useState<Record<string, number | null>>({});
   const [result, setResult] = useState<AttemptResult | null>(null);
   const [best, setBest] = useState(0);
   const [hints, setHints] = useState<{ text: string; visual?: Display | null }[]>([]);
@@ -43,6 +45,13 @@ export default function QuestionView({ question: q, header, onDone, isLast, sing
   const hintCount = q.hint_count ?? 0;
   const xr = q.canvas?.x_range;
   const yr = q.canvas?.y_range;
+  const labels = q.canvas?.labels;
+  const maxPts =
+    q.type === 'draw_line'
+      ? 2
+      : ['plot_point', 'relative_point', 'place_points', 'point_in_region'].includes(q.type)
+        ? (q.canvas?.max_points ?? 1)
+        : 0;
 
   function answer(): Record<string, unknown> | null {
     switch (q.type) {
@@ -61,6 +70,17 @@ export default function QuestionView({ question: q, header, onDone, isLast, sing
         if (!option) return null;
         if (q.reason_options?.length) return reason ? { option, reason } : null;
         return { option };
+      case 'place_points':
+        return points.length ? { points: points.map(([x, y], i) => ({ label: labels?.[i] ?? `#${i + 1}`, x, y })) } : null;
+      case 'point_in_region':
+        return points.length ? { points: points.map(([x, y]) => ({ x, y })) } : null;
+      case 'identify_point':
+        return picked ? { label: picked } : null;
+      case 'numeric_multi': {
+        const fields = q.fields ?? [];
+        if (!fields.length || fields.some((f) => multi[f.key] === null || multi[f.key] === undefined)) return null;
+        return { values: Object.fromEntries(fields.map((f) => [f.key, multi[f.key]])) };
+      }
       default:
         return null;
     }
@@ -108,9 +128,16 @@ export default function QuestionView({ question: q, header, onDone, isLast, sing
     points: q.canvas?.given_points,
     arrows: hintVisual?.arrows,
   };
-  const correctPts = finished && result?.correct_answer && Array.isArray((result.correct_answer as { points?: unknown }).points)
-    ? ((result.correct_answer as { points: { x: number; y: number }[] }).points.map((p) => [p.x, p.y]) as XY[])
-    : undefined;
+  const ca = finished ? (result?.correct_answer as Record<string, unknown> | null | undefined) : undefined;
+  let correctPts: XY[] | undefined;
+  if (ca && Array.isArray(ca.points)) correctPts = (ca.points as { x: number; y: number }[]).map((p) => [p.x, p.y]);
+  if (ca && typeof ca.label === 'string') {
+    const gp = q.canvas?.given_points?.find((p) => p.label === ca.label);
+    if (gp) correctPts = [[gp.x, gp.y]];
+  }
+  const correctValues = ca && ca.values && typeof ca.values === 'object' ? (ca.values as Record<string, number>) : null;
+  const canvasTypes = ['plot_point', 'relative_point', 'draw_line', 'read_point', 'quadrant', 'place_points', 'point_in_region', 'identify_point'];
+  const showCanvas = canvasTypes.includes(q.type) || (['numeric', 'multiple_choice', 'numeric_multi'].includes(q.type) && !!q.canvas?.given_points);
   const optState = (id: string, selected: string | null, key?: string) => {
     if (result && selected === id) return result.is_correct || (key === 'option' && result.partial) ? 'correct' : 'wrong';
     if (finished && result?.correct_answer && (result.correct_answer as Record<string, unknown>)[key ?? 'option'] === id)
@@ -141,22 +168,54 @@ export default function QuestionView({ question: q, header, onDone, isLast, sing
       )}
 
       <div className="mt-4 space-y-3">
-        {['plot_point', 'relative_point', 'draw_line', 'read_point', 'quadrant', 'numeric', 'multiple_choice'].includes(q.type) &&
-          (!['numeric', 'multiple_choice'].includes(q.type) || q.canvas?.given_points) && (
-            <CartesianCanvas
-              xRange={xr}
-              yRange={yr}
-              display={display}
-              showDisplayCoords={q.type !== 'read_point' && !q.canvas?.hide_coords}
-              userPoints={points}
-              onUserPointsChange={edit(setPoints)}
-              maxPoints={['plot_point', 'relative_point', 'draw_line'].includes(q.type) ? (q.canvas?.max_points ?? (q.type === 'draw_line' ? 2 : 1)) : 0}
-              userLine={q.type === 'draw_line'}
-              onTapQuadrant={q.type === 'quadrant' ? edit(setQuadrant) : undefined}
-              selectedQuadrant={quadrant}
-              answerPoints={correctPts}
-            />
-          )}
+        {showCanvas && (
+          <CartesianCanvas
+            xRange={xr}
+            yRange={yr}
+            display={display}
+            showDisplayCoords={q.type !== 'read_point' && !q.canvas?.hide_coords}
+            userPoints={points}
+            onUserPointsChange={maxPts > 0 && !finished ? edit(setPoints) : undefined}
+            maxPoints={maxPts}
+            pointLabels={labels}
+            userLine={q.type === 'draw_line'}
+            userPolygon={!!q.canvas?.polygon}
+            polygonOrder={q.canvas?.polygon_order}
+            onTapQuadrant={q.type === 'quadrant' && !finished ? edit(setQuadrant) : undefined}
+            selectedQuadrant={quadrant}
+            onSelectGiven={q.type === 'identify_point' && !finished ? edit(setPicked) : undefined}
+            selectedGiven={picked}
+            answerPoints={correctPts}
+          />
+        )}
+        {finished && correctPts && !result?.is_correct && (
+          <p className="text-center text-xs text-ok-700">Lingkaran hijau pada grafik menunjukkan jawaban yang benar{q.type === 'point_in_region' ? ' (salah satu contoh)' : ''}.</p>
+        )}
+        {q.type === 'identify_point' && (
+          <p className="text-center text-sm text-ink-muted">{picked ? `Pilihanmu: titik ${picked}` : 'Ketuk salah satu titik pada bidang.'}</p>
+        )}
+        {q.type === 'numeric_multi' && (
+          <div className="space-y-3">
+            {(q.fields ?? []).map((f) => (
+              <div key={f.key} className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm font-medium">{f.label}</span>
+                <span className="flex items-center gap-2">
+                  <NumberField
+                    label={f.label}
+                    value={multi[f.key] ?? null}
+                    onChange={edit((v: number | null) => setMulti((m) => ({ ...m, [f.key]: v })))}
+                    unit={f.unit}
+                    width="w-20"
+                    disabled={finished}
+                  />
+                  {correctValues && !result?.is_correct && (
+                    <span className="text-sm font-semibold text-ok-700">✓ {correctValues[f.key]}</span>
+                  )}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
 
         {q.type === 'quadrant' && (
           <p className="text-center text-sm text-ink-muted">

@@ -16,15 +16,21 @@ export const STEP_INFO: Record<StepName, { icon: string; label: string; instruct
   check: { icon: '✅', label: 'Periksa', instruction: 'Apakah jawabanmu masuk akal? Pilih alasannya.' },
 };
 
-export const STEP_PROCESS: Record<StepName, 'formulate' | 'employ' | 'interpret'> = {
+export const STEP_PROCESS: Record<StepName, 'reasoning' | 'formulate' | 'employ' | 'interpret'> = {
   understand: 'formulate',
   formulate: 'formulate',
   solve: 'employ',
   interpret: 'interpret',
-  check: 'interpret',
+  check: 'reasoning', // ⑤ Periksa: menilai kewajaran dengan alasan
 };
 
-export const LITERACY_LABEL = { formulate: 'Merumuskan', employ: 'Menerapkan', interpret: 'Menafsirkan' } as const;
+/** Empat indikator literasi matematika (PISA 2022). */
+export const LITERACY_LABEL = {
+  reasoning: 'Penalaran Matematis',
+  formulate: 'Merumuskan',
+  employ: 'Menerapkan',
+  interpret: 'Menafsirkan',
+} as const;
 
 export const MISCONCEPTION_NAMES: Record<string, string> = {
   'MK-1': 'Kesalahan umum: x dan y tertukar',

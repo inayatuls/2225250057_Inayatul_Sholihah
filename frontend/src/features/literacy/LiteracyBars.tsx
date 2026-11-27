@@ -1,6 +1,7 @@
 import type { LiteracyProcess } from '../../lib/types';
 
 const COLORS: Record<LiteracyProcess['process'], string> = {
+  reasoning: 'bg-amber-400',
   formulate: 'bg-brand-600',
   employ: 'bg-teal-400',
   interpret: 'bg-accent-500',

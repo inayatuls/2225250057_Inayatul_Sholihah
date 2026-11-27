@@ -202,7 +202,7 @@ erDiagram
 Aturan: satu siswa hanya boleh di satu kelas **aktif** (ditegakkan di service).
 
 ### 2.4 `modules` & `lesson_segments`
-Konten statis yang dimuat dari seed. Kolom `kind`: `module` = modul materi (M1–M6), `practice` = level Latihan Soal (L1 Mudah, L2 Sedang, L3 Sulit; migrasi `03ab8b0152fc`). Level latihan selalu terbuka berurutan dan tidak memiliki segmen materi. `lesson_segments.content` (JSONB) berisi teks, gambar, dan konfigurasi kanvas untuk segmen tersebut.
+Konten statis yang dimuat dari seed. Kolom `kind`: `module` = modul materi (M1–M6), `practice` = level Latihan Soal (L1 Mudah, L2 Sedang, L3 Sulit; migrasi `03ab8b0152fc`), `graph` = set Literasi Grafik Interaktif (G1–G4). Level latihan selalu terbuka berurutan; set grafik selalu terbuka. Keduanya tidak memiliki segmen materi. Nilai `graph` tidak memerlukan migrasi baru (kolom `kind` sudah ada). `modeling_step_attempts.literacy_process` dan `questions.literacy.process` kini dapat bernilai `reasoning` (Penalaran Matematis). `lesson_segments.content` (JSONB) berisi teks, gambar, dan konfigurasi kanvas untuk segmen tersebut.
 
 ### 2.5 `questions`
 `content` menyimpan semua field soal selain `answer_key` (lihat [05-bank-soal-spesifikasi.md](05-bank-soal-spesifikasi.md)). `answer_key` disimpan terpisah agar mudah dikecualikan dari respons API. `version` naik setiap revisi; attempts menyimpan `question_id` sehingga revisi besar sebaiknya membuat baris baru (slug baru) agar data penelitian konsisten.

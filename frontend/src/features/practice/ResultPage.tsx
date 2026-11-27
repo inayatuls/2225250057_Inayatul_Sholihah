@@ -27,9 +27,11 @@ export default function ResultPage() {
     }
   });
   const [showReview, setShowReview] = useState(false);
+  // Set Literasi Grafik (G1–G4) memakai daftar sendiri; level latihan (L1–L3) berurutan.
+  const isGraph = !!state?.code.startsWith('G');
   const levels = useQuery({
-    queryKey: ['practice-levels'],
-    queryFn: () => api.get<ModuleSummary[]>('/practice-levels'),
+    queryKey: [isGraph ? 'graph-sets' : 'practice-levels'],
+    queryFn: () => api.get<ModuleSummary[]>(isGraph ? '/graph-sets' : '/practice-levels'),
     enabled: !!state?.level,
   });
   if (!state) return <Navigate to="/beranda" replace />;
@@ -76,10 +78,14 @@ export default function ResultPage() {
               disabled={!nextOpen}
               onClick={() => navigate(`/latihan/${next.code}`)}
             >
-              {nextOpen ? `➡️ Lanjut ke ${next.title}` : `🔒 ${next.title} terkunci`}
+              {nextOpen ? `➡️ Lanjut ke ${isGraph ? `${next.code} ` : ''}${next.title}` : `🔒 ${next.title} terkunci`}
             </Button>
           )}
-          {!next && levels.data && <p className="text-center text-sm text-white/80">🎉 Kamu sudah sampai level tertinggi!</p>}
+          {!next && levels.data && (
+            <p className="text-center text-sm text-white/80">
+              {isGraph ? '🎉 Kamu sudah mencoba set grafik terakhir!' : '🎉 Kamu sudah sampai level tertinggi!'}
+            </p>
+          )}
           {state.items && state.items.length > 0 && (
             <div className="rounded-card bg-white/10 p-4">
               <button type="button" onClick={() => setShowReview((v) => !v)} className="w-full text-left text-sm font-semibold" aria-expanded={showReview}>

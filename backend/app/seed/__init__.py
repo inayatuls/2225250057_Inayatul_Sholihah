@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import LessonSegment, Module, Question, Stimulus
 from app.services import modeling as eng
+from app.services.grading import GRAPH_TYPES, graph_check
 from app.services.modeling_flow import get_path
 
 SEED_DIR = Path(__file__).parent
@@ -41,7 +42,13 @@ QUESTION_TYPES = {
     "numeric",
     "quadrant",
     "modeling",
+    "place_points",
+    "point_in_region",
+    "identify_point",
+    "numeric_multi",
 }
+# Jenis modul yang dikerjakan sekali jawab + pembahasan langsung.
+SINGLE_ATTEMPT_KINDS = ("practice", "graph")
 
 
 class SeedError(ValueError):
@@ -100,8 +107,38 @@ def validate_question(q: dict[str, Any]) -> None:
             ids = {o["id"] for o in q.get("options", [])}
             if q["answer"].get("option") not in ids:
                 raise SeedError(f"{slug}: kunci pilihan ganda tidak ada di opsi")
+    if q["type"] in GRAPH_TYPES:
+        validate_graph(q)
     if len(q.get("hints", [])) > 3:
         raise SeedError(f"{slug}: hint maksimal 3")
+
+
+def validate_graph(q: dict[str, Any]) -> None:
+    """Soal grafik: contoh jawaban kunci harus lolos pemeriksaan otomatis."""
+    slug = q["slug"]
+    key = q["answer"]
+    canvas = q.get("canvas", {})
+    given = {p.get("label") for p in canvas.get("given_points", [])}
+    if q["type"] == "place_points":
+        labels = canvas.get("labels", [])
+        if [p["label"] for p in key["points"]] != labels or canvas.get("max_points") != len(labels):
+            raise SeedError(f"{slug}: label titik kunci harus sama dengan canvas.labels dan max_points")
+        sample = {"points": key["points"]}
+    elif q["type"] == "point_in_region":
+        if canvas.get("max_points") != key["constraints"].get("count", 1):
+            raise SeedError(f"{slug}: canvas.max_points harus sama dengan constraints.count")
+        sample = {"points": key["points"]}
+    elif q["type"] == "identify_point":
+        if key["label"] not in given:
+            raise SeedError(f"{slug}: label kunci tidak ada di given_points")
+        sample = {"label": key["label"]}
+    else:  # numeric_multi
+        if [f["key"] for f in q.get("fields", [])] != list(key["values"]):
+            raise SeedError(f"{slug}: fields harus sama dengan kunci values")
+        sample = {"values": key["values"]}
+    ok, _, msg = graph_check(q["type"], sample, key)
+    if not ok:
+        raise SeedError(f"{slug}: contoh jawaban kunci tidak lolos pemeriksaan ({msg})")
 
 
 def validate_practice(q: dict[str, Any]) -> None:
@@ -129,15 +166,16 @@ def validate_all() -> int:
     dup = {s for s in slugs if slugs.count(s) > 1}
     if dup:
         raise SeedError(f"slug ganda: {dup}")
-    practice = {m["code"] for m in load_json("modules.json") if m.get("kind") == "practice"}
+    practice = {m["code"] for m in load_json("modules.json") if m.get("kind") in SINGLE_ATTEMPT_KINDS}
     for q in qs:
         validate_question(q)
         if q["module"] in practice:
             validate_practice(q)
     for code in practice:
         n = sum(1 for q in qs if q["module"] == code)
-        if n < 10:
-            raise SeedError(f"level {code}: minimal 10 soal (sekarang {n})")
+        minimum = 10 if code.startswith("L") else 6
+        if n < minimum:
+            raise SeedError(f"{code}: minimal {minimum} soal (sekarang {n})")
     return len(qs)
 
 

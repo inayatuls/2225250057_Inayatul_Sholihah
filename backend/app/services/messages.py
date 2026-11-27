@@ -23,9 +23,15 @@ STEP_LABELS = {
     "check": "Periksa",
 }
 
-LITERACY_LABELS = {"formulate": "Merumuskan", "employ": "Menerapkan", "interpret": "Menafsirkan"}
+LITERACY_LABELS = {
+    "reasoning": "Penalaran Matematis",
+    "formulate": "Merumuskan",
+    "employ": "Menerapkan",
+    "interpret": "Menafsirkan",
+}
 
 LITERACY_SUGGESTIONS = {
+    "reasoning": "Kerjakan set Literasi Grafik G1 (Penalaran Matematis) dan perhatikan alasan di setiap jawaban.",
     "formulate": "Coba lagi soal Lab Pemodelan level 2 untuk melatih Merumuskan.",
     "employ": "Latih lagi perhitungan di modul M3 dan M4 untuk menguatkan Menerapkan.",
     "interpret": "Perhatikan satuan dan arah di langkah Tafsirkan pada soal M6.",

@@ -1,0 +1,217 @@
+[
+  {
+    "slug": "g1-01", "module": "G1", "type": "point_in_region", "difficulty": 3, "objective": "TP-3",
+    "literacy": { "process": "reasoning", "level": "reasoning", "context": "scientific" },
+    "prompt": "Taruh dua titik berbeda yang sama-sama berjarak 3 satuan dari sumbu X, tetapi berada di kuadran yang berbeda.",
+    "highlights": ["3 satuan dari sumbu X", "kuadran yang berbeda"],
+    "canvas": { "max_points": 2, "labels": ["A", "B"] },
+    "hints": ["Jarak ke sumbu X ditentukan oleh |y|. Jadi y = 3 atau y = −3."],
+    "answer": {
+      "constraints": { "count": 2, "abs_y": 3, "in_quadrant": true, "distinct_quadrants": true },
+      "points": [{ "x": 2, "y": 3 }, { "x": -4, "y": -3 }]
+    },
+    "feedback": { "correct": "Tepat! Kedua titik berjarak 3 satuan dari sumbu X dan berada di kuadran berbeda." },
+    "explanation": "Titik berjarak 3 satuan dari sumbu X jika |y| = 3. Banyak jawaban benar, misalnya (2, 3) di kuadran I dan (−4, −3) di kuadran III.",
+    "solution_steps": [
+      "Jarak titik ke sumbu X sama dengan |y|, jadi y harus 3 atau −3.",
+      "Agar berada di dalam kuadran, x tidak boleh 0.",
+      "Pilih dua titik di kuadran berbeda, misalnya (2, 3) di kuadran I dan (−4, −3) di kuadran III."
+    ]
+  },
+  {
+    "slug": "g1-02", "module": "G1", "type": "multiple_choice", "difficulty": 3, "objective": "TP-4",
+    "literacy": { "process": "reasoning", "level": "reasoning", "context": "scientific" },
+    "prompt": "Bilangan a positif. Apakah titik (a, −a) selalu berada di kuadran IV?",
+    "highlights": ["a positif", "(a, −a)"],
+    "options": [{ "id": "a", "text": "Ya" }, { "id": "b", "text": "Tidak" }],
+    "reason_options": [
+      { "id": "r1", "text": "a positif membuat x positif, dan −a negatif membuat y negatif, jadi (+, −) di kuadran IV." },
+      { "id": "r2", "text": "Karena a dan −a sama besar." },
+      { "id": "r3", "text": "Karena titik itu terletak pada sumbu Y." }
+    ],
+    "hints": ["Coba dengan contoh: a = 2, maka titiknya (2, −2)."],
+    "answer": { "option": "a", "reason": "r1" },
+    "feedback": { "correct": "Tepat! Untuk setiap a > 0, tandanya (+, −).", "reason_wrong": "Jawabanmu benar, tetapi alasannya belum tepat. Perhatikan tanda x dan y." },
+    "explanation": "Jika a > 0 maka x = a positif dan y = −a negatif. Titik (+, −) selalu berada di kuadran IV.",
+    "solution_steps": [
+      "Ambil contoh a = 2: titiknya (2, −2), berada di kuadran IV.",
+      "Secara umum, a > 0 berarti x = a > 0 dan y = −a < 0.",
+      "Tanda (+, −) selalu berada di kuadran IV, jadi jawabannya Ya."
+    ]
+  },
+  {
+    "slug": "g1-03", "module": "G1", "type": "identify_point", "difficulty": 2, "objective": "TP-3",
+    "literacy": { "process": "reasoning", "level": "applying", "context": "scientific" },
+    "prompt": "Ketuk titik yang jaraknya ke sumbu Y paling jauh.",
+    "highlights": ["sumbu Y", "paling jauh"],
+    "canvas": { "given_points": [{ "x": 3, "y": 4, "label": "P" }, { "x": -6, "y": 2, "label": "Q" }, { "x": -2, "y": -5, "label": "R" }, { "x": 5, "y": -3, "label": "S" }], "hide_coords": true },
+    "hints": ["Jarak ke sumbu Y dilihat dari |x|: seberapa jauh titik ke kiri atau ke kanan."],
+    "answer": { "label": "Q" },
+    "feedback": {
+      "correct": "Tepat! Q(−6, 2) berjarak |−6| = 6 satuan dari sumbu Y.",
+      "misconceptions": [{ "code": "MK-5", "match": { "label": "R" }, "message": "R paling jauh dari sumbu X (|y| = 5). Jarak ke sumbu Y dilihat dari |x|." }],
+      "generic_wrong": "Belum tepat. Bandingkan |x| setiap titik."
+    },
+    "explanation": "|x| setiap titik: P = 3, Q = 6, R = 2, S = 5. Yang paling jauh dari sumbu Y adalah Q.",
+    "solution_steps": [
+      "Baca koordinat: P(3, 4), Q(−6, 2), R(−2, −5), S(5, −3).",
+      "Jarak ke sumbu Y = |x|: P = 3, Q = 6, R = 2, S = 5.",
+      "Nilai terbesar 6, jadi titik Q paling jauh dari sumbu Y."
+    ]
+  },
+  {
+    "slug": "g1-04", "module": "G1", "type": "plot_point", "difficulty": 3, "objective": "TP-4",
+    "literacy": { "process": "reasoning", "level": "reasoning", "context": "scientific" },
+    "prompt": "A(−3, −2), B(2, −2), dan C(4, 2) adalah titik sudut jajargenjang ABCD. Taruh titik D.",
+    "highlights": ["A(−3, −2)", "B(2, −2)", "C(4, 2)", "jajargenjang"],
+    "canvas": { "given_points": [{ "x": -3, "y": -2, "label": "A" }, { "x": 2, "y": -2, "label": "B" }, { "x": 4, "y": 2, "label": "C" }], "max_points": 1, "labels": ["D"], "polygon_order": ["A", "B", "C", "D"] },
+    "hints": ["Sisi DC sejajar dan sama panjang dengan AB: geseran dari D ke C sama dengan geseran dari A ke B."],
+    "answer": { "points": [{ "x": -1, "y": 2 }] },
+    "feedback": { "correct": "Tepat! D(−1, 2): sisi DC sama panjang dan sejajar AB." },
+    "explanation": "Dari A ke B bergeser 5 satuan ke kanan. Pada jajargenjang, dari D ke C juga 5 ke kanan, jadi D = (4 − 5, 2) = (−1, 2).",
+    "solution_steps": [
+      "Geseran A → B: dari (−3, −2) ke (2, −2), yaitu 5 satuan ke kanan.",
+      "Pada jajargenjang ABCD, geseran D → C sama dengan A → B (5 ke kanan).",
+      "Jadi D = (4 − 5, 2) = (−1, 2)."
+    ]
+  },
+  {
+    "slug": "g1-05", "module": "G1", "type": "multiple_choice", "difficulty": 2, "objective": "TP-5",
+    "literacy": { "process": "reasoning", "level": "applying", "context": "scientific" },
+    "prompt": "Titik (−3, 1), (−3, 4), dan (−3, −2) jika dihubungkan akan membentuk …",
+    "highlights": ["(−3, 1)", "(−3, 4)", "(−3, −2)"],
+    "options": [
+      { "id": "a", "text": "Garis yang sejajar sumbu X" },
+      { "id": "b", "text": "Garis yang sejajar sumbu Y" },
+      { "id": "c", "text": "Segitiga" },
+      { "id": "d", "text": "Garis yang melalui titik asal" }
+    ],
+    "hints": ["Apa yang sama dari ketiga titik itu?"],
+    "answer": { "option": "b" },
+    "feedback": {
+      "correct": "Tepat! Ketiga titik memiliki x = −3, jadi segaris tegak, sejajar sumbu Y.",
+      "misconceptions": [{ "code": "MK-4", "match": { "option": "a" }, "message": "Yang sama adalah x, bukan y. Garis dengan x sama berarah tegak." }]
+    },
+    "explanation": "Semua titik memiliki x = −3, sehingga terletak pada garis tegak x = −3 yang sejajar sumbu Y.",
+    "solution_steps": [
+      "Bandingkan koordinat: x ketiga titik sama, yaitu −3.",
+      "Titik-titik dengan x sama terletak pada satu garis tegak x = −3.",
+      "Garis tegak sejajar sumbu Y (tidak melalui titik asal karena x ≠ 0)."
+    ]
+  },
+  {
+    "slug": "g1-06", "module": "G1", "type": "point_in_region", "difficulty": 2, "objective": "TP-3",
+    "literacy": { "process": "reasoning", "level": "applying", "context": "scientific" },
+    "prompt": "Taruh satu titik di kuadran III yang jaraknya ke sumbu X dan ke sumbu Y sama-sama 4 satuan.",
+    "highlights": ["kuadran III", "4 satuan"],
+    "canvas": { "max_points": 1 },
+    "hints": ["Di kuadran III, x dan y sama-sama negatif."],
+    "answer": { "constraints": { "count": 1, "quadrant": "III", "abs_x": 4, "abs_y": 4 }, "points": [{ "x": -4, "y": -4 }] },
+    "feedback": { "correct": "Tepat! (−4, −4) berjarak 4 satuan dari kedua sumbu." },
+    "explanation": "|x| = 4 dan |y| = 4, dan di kuadran III keduanya negatif, jadi titiknya (−4, −4).",
+    "solution_steps": [
+      "Jarak ke sumbu Y = |x| = 4, jarak ke sumbu X = |y| = 4.",
+      "Di kuadran III, x < 0 dan y < 0.",
+      "Jadi x = −4 dan y = −4: titik (−4, −4)."
+    ]
+  },
+  {
+    "slug": "g2-01", "module": "G2", "type": "place_points", "difficulty": 2, "objective": "TP-6",
+    "literacy": { "process": "formulate", "level": "applying", "context": "personal" },
+    "prompt": "Pada denah kelas, meja guru berada di titik asal. Pintu (P) ada 6 satuan ke kanan dan 4 satuan ke bawah dari meja guru. Jendela (J) ada 5 satuan ke kiri dan 3 satuan ke atas. Taruh titik P dan J.",
+    "highlights": ["titik asal", "6 satuan ke kanan", "4 satuan ke bawah", "5 satuan ke kiri", "3 satuan ke atas"],
+    "canvas": { "max_points": 2, "labels": ["P", "J"] },
+    "hints": ["Ubah setiap kalimat menjadi koordinat: kanan/kiri = x, atas/bawah = y."],
+    "answer": { "points": [{ "label": "P", "x": 6, "y": -4 }, { "label": "J", "x": -5, "y": 3 }] },
+    "feedback": { "correct": "Tepat! Pintu P(6, −4) dan jendela J(−5, 3)." },
+    "explanation": "Pintu: 6 ke kanan (x = 6), 4 ke bawah (y = −4) → P(6, −4). Jendela: 5 ke kiri (x = −5), 3 ke atas (y = 3) → J(−5, 3).",
+    "solution_steps": [
+      "Meja guru di O(0, 0) menjadi titik acuan.",
+      "Pintu: kanan 6 → x = 6; bawah 4 → y = −4. Jadi P(6, −4).",
+      "Jendela: kiri 5 → x = −5; atas 3 → y = 3. Jadi J(−5, 3)."
+    ]
+  },
+  {
+    "slug": "g2-02", "module": "G2", "type": "plot_point", "difficulty": 2, "objective": "TP-6",
+    "literacy": { "process": "formulate", "level": "applying", "context": "social" },
+    "prompt": "Pak Tani memagari kebun berbentuk persegi panjang. Tiga tiang pagar berada di A(−4, −1), B(3, −1), dan C(3, 4). Taruh tiang keempat D.",
+    "highlights": ["persegi panjang", "A(−4, −1)", "B(3, −1)", "C(3, 4)"],
+    "canvas": { "given_points": [{ "x": -4, "y": -1, "label": "A" }, { "x": 3, "y": -1, "label": "B" }, { "x": 3, "y": 4, "label": "C" }], "max_points": 1, "labels": ["D"], "polygon_order": ["A", "B", "C", "D"] },
+    "hints": ["D harus sejajar tegak dengan A dan sejajar mendatar dengan C."],
+    "answer": { "points": [{ "x": -4, "y": 4 }] },
+    "feedback": { "correct": "Tepat! Tiang D di (−4, 4)." },
+    "explanation": "AB mendatar dan BC tegak, sehingga D = (x_A, y_C) = (−4, 4).",
+    "solution_steps": [
+      "Kebun persegi panjang: sisi-sisinya sejajar sumbu.",
+      "Sisi AD tegak, jadi x_D = x_A = −4.",
+      "Sisi CD mendatar, jadi y_D = y_C = 4. Tiang D di (−4, 4)."
+    ]
+  },
+  {
+    "slug": "g2-03", "module": "G2", "type": "point_in_region", "difficulty": 3, "objective": "TP-7",
+    "literacy": { "process": "formulate", "level": "reasoning", "context": "scientific" },
+    "prompt": "Sebuah drone harus mendarat di kuadran II, tepat 3 satuan dari sumbu Y. Taruh satu titik pendaratan yang mungkin.",
+    "highlights": ["kuadran II", "3 satuan dari sumbu Y"],
+    "canvas": { "max_points": 1 },
+    "hints": ["Jarak ke sumbu Y = |x|. Di kuadran II, x negatif dan y positif."],
+    "answer": { "constraints": { "count": 1, "quadrant": "II", "abs_x": 3 }, "points": [{ "x": -3, "y": 2 }] },
+    "feedback": { "correct": "Tepat! Titikmu berada di kuadran II dan 3 satuan dari sumbu Y." },
+    "explanation": "Syaratnya x = −3 (3 satuan dari sumbu Y, di kiri) dan y > 0 (kuadran II). Contoh: (−3, 2). Ada banyak jawaban benar.",
+    "solution_steps": [
+      "Ubah kalimat menjadi syarat: |x| = 3 dan titik di kuadran II.",
+      "Kuadran II berarti x < 0 dan y > 0, jadi x = −3.",
+      "Pilih y positif mana saja, misalnya y = 2: titik (−3, 2)."
+    ]
+  },
+  {
+    "slug": "g2-04", "module": "G2", "type": "relative_point", "difficulty": 2, "objective": "TP-6",
+    "literacy": { "process": "formulate", "level": "applying", "context": "social" },
+    "prompt": "Bus berangkat dari terminal T(−2, −3). Bus bergerak 7 satuan ke timur, lalu 5 satuan ke utara. Taruh titik posisi akhir bus.",
+    "highlights": ["T(−2, −3)", "7 satuan ke timur", "5 satuan ke utara"],
+    "canvas": { "given_points": [{ "x": -2, "y": -3, "label": "T" }], "max_points": 1 },
+    "hints": ["Timur = kanan (x bertambah), utara = atas (y bertambah)."],
+    "answer": { "points": [{ "x": 5, "y": 2 }] },
+    "feedback": {
+      "correct": "Tepat! Posisi akhir bus (5, 2).",
+      "misconceptions": [{ "code": "MK-3", "match": { "points": [{ "x": 7, "y": 5 }] }, "message": "Mulailah dari terminal T, bukan dari titik asal." }]
+    },
+    "explanation": "Posisi akhir = (−2 + 7, −3 + 5) = (5, 2).",
+    "solution_steps": ["Mulai dari T(−2, −3).", "7 ke timur: x = −2 + 7 = 5.", "5 ke utara: y = −3 + 5 = 2. Posisi akhir (5, 2)."]
+  },
+  {
+    "slug": "g2-05", "module": "G2", "type": "multiple_choice", "difficulty": 2, "objective": "TP-7",
+    "literacy": { "process": "formulate", "level": "applying", "context": "personal" },
+    "prompt": "Rumah Nia di (2, −3). Sekolah berada 4 satuan ke barat dan 6 satuan ke utara dari rumah Nia. Model matematika yang tepat untuk koordinat sekolah adalah …",
+    "highlights": ["(2, −3)", "4 satuan ke barat", "6 satuan ke utara"],
+    "options": [
+      { "id": "a", "text": "(2 + 4, −3 + 6)" },
+      { "id": "b", "text": "(2 − 6, −3 + 4)" },
+      { "id": "c", "text": "(2 − 4, −3 + 6)" },
+      { "id": "d", "text": "(−4, 6)" }
+    ],
+    "hints": ["Barat mengubah x (berkurang), utara mengubah y (bertambah)."],
+    "answer": { "option": "c" },
+    "feedback": {
+      "correct": "Tepat! (2 − 4, −3 + 6) = (−2, 3).",
+      "misconceptions": [
+        { "code": "MK-8", "match": { "option": "a" }, "message": "Barat berarti ke kiri, jadi x dikurangi." },
+        { "code": "MK-1", "match": { "option": "b" }, "message": "Geseran x dan y tertukar. Barat 4 mengubah x, utara 6 mengubah y." },
+        { "code": "MK-3", "match": { "option": "d" }, "message": "Itu geseran dari titik asal. Mulailah dari rumah Nia." }
+      ]
+    },
+    "explanation": "Barat 4 → x berkurang 4; utara 6 → y bertambah 6. Model: (2 − 4, −3 + 6) = (−2, 3).",
+    "solution_steps": ["Titik acuan: rumah Nia (2, −3).", "4 ke barat: x = 2 − 4.", "6 ke utara: y = −3 + 6. Modelnya (2 − 4, −3 + 6) = (−2, 3)."]
+  },
+  {
+    "slug": "g2-06", "module": "G2", "type": "place_points", "difficulty": 3, "objective": "TP-6",
+    "literacy": { "process": "formulate", "level": "reasoning", "context": "social" },
+    "prompt": "Taman berbentuk segitiga siku-siku. Sudut sikunya di titik asal O. Alasnya 5 satuan ke kanan (ujungnya P) dan tingginya 4 satuan ke atas (ujungnya Q). Taruh titik O, P, dan Q.",
+    "highlights": ["titik asal O", "5 satuan ke kanan", "4 satuan ke atas"],
+    "canvas": { "max_points": 3, "labels": ["O", "P", "Q"], "polygon": true },
+    "hints": ["O = (0, 0). Alas mendatar mengubah x, tinggi tegak mengubah y."],
+    "answer": { "points": [{ "label": "O", "x": 0, "y": 0 }, { "label": "P", "x": 5, "y": 0 }, { "label": "Q", "x": 0, "y": 4 }] },
+    "feedback": { "correct": "Tepat! Segitiga O(0, 0), P(5, 0), Q(0, 4)." },
+    "explanation": "O di (0, 0); alas 5 ke kanan → P(5, 0); tinggi 4 ke atas → Q(0, 4).",
+    "solution_steps": ["Sudut siku di titik asal: O(0, 0).", "Alas 5 satuan ke kanan sepanjang sumbu X: P(5, 0).", "Tinggi 4 satuan ke atas sepanjang sumbu Y: Q(0, 4)."]
+  }
+]

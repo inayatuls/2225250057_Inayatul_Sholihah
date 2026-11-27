@@ -93,10 +93,18 @@ export interface CanvasConfig {
   max_points?: number;
   /** Sembunyikan koordinat titik yang diberikan (soal membaca koordinat dari gambar). */
   hide_coords?: boolean;
+  /** Label titik siswa berurutan, mis. ["A", "B", "C"]. */
+  labels?: string[];
+  /** Hubungkan titik siswa menjadi bangun datar. */
+  polygon?: boolean;
+  /** Urutan label pembentuk bangun (gabungan titik diberikan + titik siswa). */
+  polygon_order?: string[];
 }
 
+export type LiteracyProcessName = 'reasoning' | 'formulate' | 'employ' | 'interpret';
+
 export interface Literacy {
-  process: 'formulate' | 'employ' | 'interpret';
+  process: LiteracyProcessName;
   level: 'knowing' | 'applying' | 'reasoning';
   context: 'personal' | 'social' | 'scientific';
 }
@@ -121,7 +129,11 @@ export type QuestionType =
   | 'multiple_choice'
   | 'numeric'
   | 'quadrant'
-  | 'modeling';
+  | 'modeling'
+  | 'place_points'
+  | 'point_in_region'
+  | 'identify_point'
+  | 'numeric_multi';
 
 export interface Question {
   id: string;
@@ -137,6 +149,8 @@ export interface Question {
   options?: Option[];
   reason_options?: Option[];
   unit?: string;
+  /** numeric_multi: beberapa isian angka sekaligus */
+  fields?: { key: string; label: string; unit?: string }[];
   hint_count?: number;
   // pemodelan
   tappables?: string[];
@@ -218,7 +232,7 @@ export interface Solution {
 }
 
 export interface LiteracyProcess {
-  process: 'formulate' | 'employ' | 'interpret';
+  process: LiteracyProcessName;
   label: string;
   score: number | null;
   category: string | null;
@@ -226,7 +240,7 @@ export interface LiteracyProcess {
 
 export interface LiteracyProfile {
   processes: LiteracyProcess[];
-  trend: { week: string; formulate: number | null; employ: number | null; interpret: number | null }[];
+  trend: ({ week: string } & Partial<Record<LiteracyProcessName, number | null>>)[];
   suggestion: string | null;
 }
 

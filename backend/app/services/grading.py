@@ -122,12 +122,133 @@ def _check(qtype: str, answer: dict[str, Any], key: dict[str, Any]) -> tuple[boo
     return False, None
 
 
+# ------------------------------------------------------------ soal grafik interaktif
+
+GRAPH_TYPES = ("place_points", "point_in_region", "identify_point", "numeric_multi")
+
+
+def region_text(x: float, y: float) -> str:
+    q = quadrant_of(x, y)
+    return {"origin": "berada di titik asal", "x-axis": "berada pada sumbu X", "y-axis": "berada pada sumbu Y"}.get(
+        q, f"berada di kuadran {q}"
+    )
+
+
+def _labeled(raw: Any) -> dict[str, tuple[float, float]]:
+    out: dict[str, tuple[float, float]] = {}
+    if isinstance(raw, list):
+        for p in raw:
+            xy = _xy(p)
+            if xy is not None and isinstance(p.get("label"), str):
+                out[p["label"]] = xy
+    return out
+
+
+def _p(xy: tuple[float, float]) -> str:
+    return f"({fmt(xy[0])}, {fmt(xy[1])})"
+
+
+def graph_check(qtype: str, answer: dict[str, Any], key: dict[str, Any]) -> tuple[bool, str | None, str | None]:
+    """Kembalikan (benar?, kode miskonsepsi, umpan balik spesifik) untuk soal grafik interaktif."""
+    if qtype == "place_points":
+        want = _labeled(key.get("points"))
+        got = _labeled(answer.get("points"))
+        missing = [lb for lb in want if lb not in got]
+        if missing:
+            return False, None, f"Titik {', '.join(missing)} belum ditaruh."
+        for lb, w in want.items():
+            g = got[lb]
+            if g != w:
+                mis = _auto_point_misconception(g, w)
+                hint = AUTO_MISCONCEPTIONS[mis] if mis else _direction_hint(g, w).replace("Titikmu", f"Titik {lb}")
+                return False, mis, f"Titik {lb} belum tepat. {hint}"
+        if len(got) != len(want):
+            return False, None, "Ada titik tambahan yang tidak diminta."
+        return True, None, None
+
+    if qtype == "point_in_region":
+        c = key.get("constraints", {})
+        pts = _points(answer.get("points"))
+        count = int(c.get("count", 1))
+        if len(pts) != count:
+            return False, None, f"Taruh tepat {count} titik."
+        for x, y in pts:
+            q = quadrant_of(x, y)
+            if c.get("quadrant") and q != c["quadrant"]:
+                return False, None, f"Titik {_p((x, y))} {region_text(x, y)}, bukan di kuadran {c['quadrant']}."
+            if c.get("in_quadrant") and q not in ("I", "II", "III", "IV"):
+                return False, None, f"Titik {_p((x, y))} {region_text(x, y)}. Titik harus berada di dalam kuadran."
+            if "abs_y" in c and abs(y) != c["abs_y"]:
+                mis = "MK-5" if abs(x) == c["abs_y"] else None
+                return (
+                    False,
+                    mis,
+                    f"Jarak titik {_p((x, y))} ke sumbu X adalah |y| = {fmt(abs(y))} satuan, "
+                    f"seharusnya {fmt(c['abs_y'])} satuan.",
+                )
+            if "abs_x" in c and abs(x) != c["abs_x"]:
+                mis = "MK-5" if abs(y) == c["abs_x"] else None
+                return (
+                    False,
+                    mis,
+                    f"Jarak titik {_p((x, y))} ke sumbu Y adalah |x| = {fmt(abs(x))} satuan, "
+                    f"seharusnya {fmt(c['abs_x'])} satuan.",
+                )
+            if "x" in c and x != c["x"]:
+                return False, None, f"Nilai x titik {_p((x, y))} harus {fmt(c['x'])}."
+            if "y" in c and y != c["y"]:
+                return False, None, f"Nilai y titik {_p((x, y))} harus {fmt(c['y'])}."
+        if c.get("distinct_quadrants"):
+            qs = [quadrant_of(x, y) for x, y in pts]
+            if len(set(qs)) != len(qs):
+                return False, None, "Titik-titikmu berada di kuadran yang sama. Taruh di kuadran yang berbeda."
+        if len(set(pts)) != len(pts):
+            return False, None, "Titik-titiknya harus berbeda."
+        return True, None, None
+
+    if qtype == "identify_point":
+        got_label = answer.get("label")
+        if not isinstance(got_label, str):
+            return False, None, "Ketuk salah satu titik pada bidang."
+        return got_label == key.get("label"), None, None
+
+    if qtype == "numeric_multi":
+        want_v: dict[str, Any] = key.get("values", {})
+        got_v = answer.get("values") if isinstance(answer.get("values"), dict) else {}
+        assert isinstance(got_v, dict)
+        labels: dict[str, str] = key.get("labels", {})
+        wrong = [
+            k for k, v in want_v.items() if not (_is_num(got_v.get(k)) and abs(float(got_v[k]) - float(v)) <= 0.01)
+        ]
+        if not wrong:
+            return True, None, None
+        keys = list(want_v)
+        if len(keys) == 2 and all(_is_num(got_v.get(k)) for k in keys):
+            a, b = keys
+            if got_v[a] == want_v[b] and got_v[b] == want_v[a] and want_v[a] != want_v[b]:
+                return False, key.get("swap_code"), "Kedua jawabanmu tertukar. " + MISCONCEPTION_HINT_SWAP
+        return False, None, "Periksa lagi: " + ", ".join(labels.get(k, k) for k in wrong) + "."
+    return False, None, None
+
+
+MISCONCEPTION_HINT_SWAP = "Jarak ke sumbu X dilihat dari |y|, jarak ke sumbu Y dilihat dari |x|."
+
+
 def grade(qtype: str, answer: dict[str, Any], private: dict[str, Any], hint_level: int) -> GradeResult:
     """Nilai satu jawaban. `private` = answer_key soal (kunci, umpan balik, dsb.)."""
     key = private.get("answer", {})
     fb = private.get("feedback", {})
-    correct, auto_mis = _check(qtype, answer, key)
     factor = hint_factor(hint_level)
+    if qtype in GRAPH_TYPES:
+        ok, mis_code, specific = graph_check(qtype, answer, key)
+        if ok:
+            return GradeResult(True, round(100 * factor), fb.get("correct", "Tepat!"))
+        for mis in fb.get("misconceptions", []):
+            if _matches(answer, mis.get("match", {})):
+                return GradeResult(False, 0, mis["message"], mis.get("code"))
+        return GradeResult(False, 0, specific or fb.get("generic_wrong", "Belum tepat."), mis_code)
+
+    correct, auto_mis = _check(qtype, answer, key)
 
     reason_key = key.get("reason")
     if reason_key is not None:

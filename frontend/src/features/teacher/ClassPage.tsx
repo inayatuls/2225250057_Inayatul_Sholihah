@@ -5,7 +5,8 @@ import { Button, ErrorBox, Modal, Spinner, Stars } from '../../components/ui/Bas
 import { IconCopy } from '../../components/ui/Icons';
 import { MISCONCEPTION_NAMES } from '../../content/steps';
 import { api, download, errorMessage } from '../../lib/api';
-import type { LiteracyProcess } from '../../lib/types';
+import { LITERACY_LABEL } from '../../content/steps';
+import type { LiteracyProcess, LiteracyProcessName, LiteracyProfile } from '../../lib/types';
 import LiteracyBars from '../literacy/LiteracyBars';
 import TeacherLayout from './TeacherLayout';
 
@@ -41,10 +42,12 @@ interface Item {
 }
 interface ClassLiteracy {
   processes: LiteracyProcess[];
-  trend: { week: string; formulate: number | null; employ: number | null; interpret: number | null }[];
+  trend: LiteracyProfile['trend'];
   students: { student_id: string; display_name: string; processes: LiteracyProcess[]; weakest: string | null }[];
   weak_counts: Record<string, number>;
 }
+
+const PROC_ORDER: LiteracyProcessName[] = ['reasoning', 'formulate', 'employ', 'interpret'];
 
 const TABS = ['Ringkasan', 'Siswa', 'Analisis Soal', 'Literasi', 'Pengaturan'] as const;
 type Tab = (typeof TABS)[number];
@@ -280,18 +283,18 @@ function Literacy({ classId }: { classId: string }) {
             <thead className="text-left text-ink-muted">
               <tr>
                 <th className="py-1">Minggu</th>
-                <th>Merumuskan</th>
-                <th>Menerapkan</th>
-                <th>Menafsirkan</th>
+                {PROC_ORDER.map((k) => (
+                  <th key={k}>{LITERACY_LABEL[k]}</th>
+                ))}
               </tr>
             </thead>
             <tbody>
               {d.trend.map((t) => (
                 <tr key={t.week} className="border-t border-slate-100">
                   <td className="py-1">{t.week}</td>
-                  <td>{t.formulate ?? '—'}</td>
-                  <td>{t.employ ?? '—'}</td>
-                  <td>{t.interpret ?? '—'}</td>
+                  {PROC_ORDER.map((k) => (
+                    <td key={k}>{t[k] ?? '—'}</td>
+                  ))}
                 </tr>
               ))}
             </tbody>
@@ -304,9 +307,9 @@ function Literacy({ classId }: { classId: string }) {
           <thead className="text-left text-ink-muted">
             <tr>
               <th className="py-1">Nama</th>
-              <th>Merumuskan</th>
-              <th>Menerapkan</th>
-              <th>Menafsirkan</th>
+              {PROC_ORDER.map((k) => (
+                <th key={k}>{LITERACY_LABEL[k]}</th>
+              ))}
               <th>Paling lemah</th>
             </tr>
           </thead>
