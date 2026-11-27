@@ -1,3 +1,5 @@
+import { ChevronDown, ChevronUp, Map as MapIcon, Pin } from 'lucide-react';
+import { Icon } from '../../components/ui/Icons';
 import { useState } from 'react';
 import { fmt } from '../../lib/math/models/engine';
 import type { Stimulus } from '../../lib/types';
@@ -8,18 +10,18 @@ export default function StimulusPanel({ stimulus }: { stimulus: Stimulus }) {
   const [open, setOpen] = useState(true);
   const [pinned, setPinned] = useState(false);
   return (
-    <section className={`mb-4 rounded-card bg-white/10 p-4 ${pinned ? 'sticky top-2 z-20 backdrop-blur' : ''}`}>
+    <section className={`glass-dark mb-4 rounded-card p-4 ${pinned ? 'sticky top-2 z-20' : ''}`}>
       <div className="flex items-center justify-between gap-2">
-        <button type="button" onClick={() => setOpen((v) => !v)} className="text-left font-semibold" aria-expanded={open}>
-          🗺️ {stimulus.title} {open ? '▴' : '▾'}
+        <button type="button" onClick={() => setOpen((v) => !v)} className="inline-flex items-center gap-1.5 text-left font-semibold" aria-expanded={open}>
+          <Icon as={MapIcon} size={18} /> {stimulus.title} <Icon as={open ? ChevronUp : ChevronDown} size={16} />
         </button>
         <button
           type="button"
           onClick={() => setPinned((v) => !v)}
-          className={`rounded-full px-3 py-1 text-xs font-semibold ${pinned ? 'bg-accent-500' : 'bg-white/20'}`}
+          className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${pinned ? 'bg-white text-brand-700' : 'bg-white/15'}`}
           aria-pressed={pinned}
         >
-          📌 {pinned ? 'Disematkan' : 'Sematkan'}
+          <Icon as={Pin} size={14} /> {pinned ? 'Disematkan' : 'Sematkan'}
         </button>
       </div>
       {open && (
@@ -37,7 +39,7 @@ export default function StimulusPanel({ stimulus }: { stimulus: Stimulus }) {
             </thead>
             <tbody>
               {stimulus.places.map((p) => (
-                <tr key={p.label} className="border-t border-slate-100">
+                <tr key={p.label} className="border-t border-brand-100">
                   <td className="px-3 py-2">{p.label}</td>
                   <td className="px-3 py-2 font-medium">
                     ({fmt(p.x)}, {fmt(p.y)})

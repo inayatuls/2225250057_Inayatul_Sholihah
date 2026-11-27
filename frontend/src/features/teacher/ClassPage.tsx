@@ -1,3 +1,5 @@
+import { Download } from 'lucide-react';
+import { Icon } from '../../components/ui/Icons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -86,7 +88,7 @@ export default function ClassPage() {
               <IconCopy /> {copied ? 'Tersalin!' : 'Salin'}
             </button>
             <Button variant="ghost" className="ml-auto text-sm" onClick={() => void download(`/teacher/classes/${id}/export.csv`, `nilai-${ov.data!.class.name}.csv`)}>
-              ⬇ Ekspor CSV
+              <Icon as={Download} size={16} /> Ekspor CSV
             </Button>
           </div>
           <div className="mb-5 flex gap-1 overflow-x-auto rounded-2xl bg-white p-1 shadow-sm" role="tablist">
@@ -97,7 +99,7 @@ export default function ClassPage() {
                 aria-selected={tab === t}
                 type="button"
                 onClick={() => setTab(t)}
-                className={`min-h-[44px] whitespace-nowrap rounded-xl px-4 text-sm font-semibold ${tab === t ? 'bg-brand-600 text-white' : 'text-ink-muted hover:bg-brand-50'}`}
+                className={`min-h-[44px] whitespace-nowrap rounded-xl px-4 text-sm font-semibold ${tab === t ? 'glass-btn' : 'text-ink-muted hover:bg-brand-50'}`}
               >
                 {t}
               </button>
@@ -116,7 +118,7 @@ export default function ClassPage() {
 
 function StatCard({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-card bg-white p-5 shadow-card">
+    <div className="glass rounded-card p-5">
       <p className="text-sm text-ink-muted">{label}</p>
       <p className="mt-1 text-3xl font-bold text-brand-700">{value}</p>
       {hint && <p className="mt-1 text-xs text-ink-soft">{hint}</p>}
@@ -134,7 +136,7 @@ function Summary({ o }: { o: Overview }) {
         <StatCard label="Perlu bantuan" value={`${o.needs_help}`} hint="rata-rata skor < 60" />
       </div>
       {o.hardest_question && (
-        <div className="rounded-card bg-white p-5 shadow-card">
+        <div className="glass rounded-card p-5">
           <p className="text-sm text-ink-muted">Soal tersulit (benar di percobaan pertama)</p>
           <p className="mt-1 font-semibold">
             {o.hardest_question.module} · {o.hardest_question.prompt}
@@ -166,7 +168,7 @@ function Students({ classId }: { classId: string }) {
   if (q.error) return <ErrorBox message={errorMessage(q.error)} />;
   const rows = [...(q.data?.students ?? [])].sort((a, b) => (sort === 'avg' ? a.average - b.average : a.display_name.localeCompare(b.display_name)));
   return (
-    <div className="overflow-x-auto rounded-card bg-white shadow-card">
+    <div className="overflow-x-auto glass rounded-card">
       <table className="w-full min-w-[720px] text-sm">
         <thead className="bg-brand-50 text-left text-brand-800">
           <tr>
@@ -185,7 +187,7 @@ function Students({ classId }: { classId: string }) {
         </thead>
         <tbody>
           {rows.map((s) => (
-            <tr key={s.id} className={`border-t border-slate-100 ${s.needs_help ? 'bg-bad-50/60' : ''}`}>
+            <tr key={s.id} className={`border-t border-brand-100 ${s.needs_help ? 'bg-bad-50/60' : ''}`}>
               <td className="px-4 py-3">
                 <Link to={`/guru/kelas/${classId}/siswa/${s.id}`} className="font-semibold text-brand-700 hover:underline">
                   {s.display_name}
@@ -227,7 +229,7 @@ function Items({ classId }: { classId: string }) {
   return (
     <div className="space-y-3">
       {q.data.map((i) => (
-        <div key={i.question_id} className="rounded-card bg-white p-4 shadow-card">
+        <div key={i.question_id} className="glass rounded-card p-4">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold text-accent-500">
@@ -263,7 +265,7 @@ function Literacy({ classId }: { classId: string }) {
   const d = q.data!;
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <div className="rounded-card bg-white p-5 shadow-card">
+      <div className="glass rounded-card p-5">
         <p className="mb-4 font-semibold">Rata-rata kelas per proses literasi</p>
         <LiteracyBars processes={d.processes} />
         <ul className="mt-4 space-y-1 text-sm text-ink-muted">
@@ -274,7 +276,7 @@ function Literacy({ classId }: { classId: string }) {
           ))}
         </ul>
       </div>
-      <div className="rounded-card bg-white p-5 shadow-card">
+      <div className="glass rounded-card p-5">
         <p className="mb-3 font-semibold">Tren mingguan</p>
         {d.trend.length === 0 ? (
           <p className="text-sm text-ink-muted">Belum ada data.</p>
@@ -290,7 +292,7 @@ function Literacy({ classId }: { classId: string }) {
             </thead>
             <tbody>
               {d.trend.map((t) => (
-                <tr key={t.week} className="border-t border-slate-100">
+                <tr key={t.week} className="border-t border-brand-100">
                   <td className="py-1">{t.week}</td>
                   {PROC_ORDER.map((k) => (
                     <td key={k}>{t[k] ?? '—'}</td>
@@ -301,7 +303,7 @@ function Literacy({ classId }: { classId: string }) {
           </table>
         )}
       </div>
-      <div className="overflow-x-auto rounded-card bg-white p-5 shadow-card lg:col-span-2">
+      <div className="overflow-x-auto glass rounded-card p-5 lg:col-span-2">
         <p className="mb-3 font-semibold">Per siswa</p>
         <table className="w-full min-w-[560px] text-sm">
           <thead className="text-left text-ink-muted">
@@ -315,7 +317,7 @@ function Literacy({ classId }: { classId: string }) {
           </thead>
           <tbody>
             {d.students.map((s) => (
-              <tr key={s.student_id} className="border-t border-slate-100">
+              <tr key={s.student_id} className="border-t border-brand-100">
                 <td className="py-2">
                   <Link to={`/guru/kelas/${classId}/siswa/${s.student_id}`} className="font-medium text-brand-700 hover:underline">
                     {s.display_name}
@@ -348,7 +350,7 @@ function Settings({ o }: { o: Overview }) {
     }
   }
   const Toggle = ({ label, desc, value, k }: { label: string; desc: string; value: boolean; k: string }) => (
-    <label className="flex items-start justify-between gap-4 border-t border-slate-100 py-4 first:border-0">
+    <label className="flex items-start justify-between gap-4 border-t border-brand-100 py-4 first:border-0">
       <span>
         <span className="block font-medium">{label}</span>
         <span className="block text-sm text-ink-muted">{desc}</span>
@@ -357,7 +359,7 @@ function Settings({ o }: { o: Overview }) {
     </label>
   );
   return (
-    <div className="max-w-xl rounded-card bg-white p-5 shadow-card">
+    <div className="max-w-xl glass rounded-card p-5">
       <Toggle label="Buka modul berurutan" desc="Modul berikutnya terbuka setelah modul sebelumnya selesai." value={o.class.sequential_unlock} k="sequential_unlock" />
       <Toggle label="Kuesioner beban kognitif (skala Paas)" desc="Tampilkan 1 pertanyaan singkat setelah setiap modul." value={o.class.survey_enabled} k="survey_enabled" />
       <Toggle label="Arsipkan kelas" desc="Siswa tidak dapat bergabung lagi ke kelas yang diarsipkan." value={o.class.is_archived} k="is_archived" />

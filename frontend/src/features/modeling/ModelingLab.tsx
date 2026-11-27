@@ -1,4 +1,6 @@
+import { BookOpen, Check, Lightbulb, MessageSquareText, Play } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { Icon } from '../../components/ui/Icons';
 import { Feedback, Modal, OptionButton, Spinner, ErrorBox, Button } from '../../components/ui/Basics';
 import NumberField, { PointField } from '../../components/ui/NumberField';
 import { cardOf } from '../../content/modelCards';
@@ -177,8 +179,10 @@ export default function ModelingLab({ question, onFinished }: { question: Questi
       <Stepper state={state} view={view} />
 
       {view !== 'understand' && view !== 'summary' && (
-        <details className="rounded-2xl bg-slate-50 p-3 text-sm text-ink-muted">
-          <summary className="cursor-pointer font-medium text-ink">📖 Cerita</summary>
+        <details className="rounded-2xl bg-brand-50/60 p-3 text-sm text-ink-muted">
+          <summary className="flex cursor-pointer items-center gap-2 font-medium text-ink">
+            <Icon as={BookOpen} size={16} /> Cerita
+          </summary>
           <p className="mt-2">{question.prompt}</p>
           {known.length > 0 && <p className="mt-2"><strong className="text-ink">Diketahui:</strong> {known.join(' · ')}</p>}
           {asked.length > 0 && <p><strong className="text-ink">Ditanya:</strong> {asked.join(' · ')}</p>}
@@ -188,25 +192,27 @@ export default function ModelingLab({ question, onFinished }: { question: Questi
       {step && (
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-lg font-semibold">
-              {STEP_INFO[step].icon} {STEP_INFO[step].label}
+            <p className="flex items-center gap-2 text-lg font-semibold">
+              <Icon as={STEP_INFO[step].icon} size={20} className="text-brand-600" /> {STEP_INFO[step].label}
             </p>
             <p className="text-sm text-ink-muted">
               {step === 'understand' && mode === 'auto' ? STEP_INFO.understand.autoInstruction : STEP_INFO[step].instruction}
             </p>
           </div>
           {canHint && (
-            <button type="button" onClick={() => setHintAsk(true)} className="shrink-0 text-sm font-semibold text-accent-500">
-              💡 Petunjuk
+            <button type="button" onClick={() => setHintAsk(true)} className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-600">
+              <Icon as={Lightbulb} size={16} /> Petunjuk
             </button>
           )}
         </div>
       )}
 
       {step && hints[step].length > 0 && (
-        <ul className="space-y-1 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">
+        <ul className="space-y-1 rounded-2xl bg-amber-50/80 p-3 text-sm text-amber-900">
           {hints[step].map((h, i) => (
-            <li key={i}>💡 {h}</li>
+            <li key={i} className="flex gap-2">
+              <Icon as={Lightbulb} size={16} className="mt-0.5 shrink-0" /> {h}
+            </li>
           ))}
         </ul>
       )}
@@ -228,7 +234,7 @@ export default function ModelingLab({ question, onFinished }: { question: Questi
                       ? k === 'known'
                         ? 'border-amber-400 bg-hl text-ink'
                         : 'border-accent-500 bg-accent-400/20 text-ink'
-                      : 'border-slate-200 text-ink-muted'
+                      : 'border-brand-100 text-ink-muted'
                   }`}
                 >
                   Tandai: {k === 'known' ? 'Diketahui' : 'Ditanya'}
@@ -269,9 +275,9 @@ export default function ModelingLab({ question, onFinished }: { question: Questi
                     setKind(k);
                     setModel(starterFor(k, question.model_prefill));
                   }}
-                  className={`rounded-2xl border-2 p-3 text-left ${active ? 'border-brand-500 bg-brand-50' : 'border-slate-200'}`}
+                  className={`rounded-2xl border p-3 text-left transition ${active ? 'border-brand-500 bg-brand-50' : 'border-brand-100 bg-white/70 hover:border-brand-300'}`}
                 >
-                  <span className="text-xl">{c.icon}</span>
+                  <Icon as={c.icon} size={20} className="text-brand-600" />
                   <span className="block text-sm font-semibold leading-tight">{c.name}</span>
                   <span className="mt-1 block text-xs text-ink-muted">{c.usedWhen}</span>
                 </button>
@@ -280,7 +286,7 @@ export default function ModelingLab({ question, onFinished }: { question: Questi
           </div>
           {model && <ModelBuilder model={model} onChange={setModel} disabled={stepDone} />}
           {model && (
-            <p className="rounded-2xl bg-slate-50 p-3 text-sm">
+            <p className="rounded-2xl bg-brand-50/60 p-3 text-sm">
               <span className="text-ink-muted">Modelmu: </span>
               <strong className="text-brand-700">{previewText}</strong>
             </p>
@@ -292,7 +298,7 @@ export default function ModelingLab({ question, onFinished }: { question: Questi
       {view === 'solve' && (
         <div className="space-y-4">
           {modelText && (
-            <p className="rounded-2xl bg-slate-50 p-3 text-sm">
+            <p className="rounded-2xl bg-brand-50/60 p-3 text-sm">
               <span className="text-ink-muted">Model: </span>
               <strong className="text-brand-700">{modelText}</strong>
             </p>
@@ -330,7 +336,7 @@ export default function ModelingLab({ question, onFinished }: { question: Questi
                       disabled={stepDone}
                       onClick={() => setValues((s) => ({ ...s, [f.key]: v }))}
                       className={`min-h-[44px] flex-1 rounded-xl border-2 font-semibold ${
-                        values[f.key] === v ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-slate-200 text-ink-muted'
+                        values[f.key] === v ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-brand-100 text-ink-muted'
                       }`}
                     >
                       {l as string}
@@ -342,7 +348,7 @@ export default function ModelingLab({ question, onFinished }: { question: Questi
           ))}
           {solutionAvailable && !solution && (
             <Button variant="ghost" onClick={loadSolution} className="w-full">
-              ▶ Jalankan Model{level >= 3 && !stepDone ? ' (dihitung sebagai petunjuk)' : ''}
+              <Icon as={Play} size={16} /> Jalankan Model{level >= 3 && !stepDone ? ' (dihitung sebagai petunjuk)' : ''}
             </Button>
           )}
           {!solutionAvailable && (
@@ -406,9 +412,11 @@ export default function ModelingLab({ question, onFinished }: { question: Questi
           <table className="w-full text-sm">
             <tbody>
               {STEP_ORDER.map((s) => (
-                <tr key={s} className="border-b border-slate-100">
+                <tr key={s} className="border-b border-brand-100">
                   <td className="py-2">
-                    {STEP_INFO[s].icon} {STEP_INFO[s].label}
+                    <span className="inline-flex items-center gap-2">
+                      <Icon as={STEP_INFO[s].icon} size={16} className="text-brand-600" /> {STEP_INFO[s].label}
+                    </span>
                   </td>
                   <td className="py-2 text-xs text-ink-muted">{LITERACY_LABEL[STEP_PROCESS[s]]}</td>
                   <td className="py-2 text-right font-semibold">
@@ -418,10 +426,12 @@ export default function ModelingLab({ question, onFinished }: { question: Questi
               ))}
             </tbody>
           </table>
-          {final.explanation && <p className="rounded-2xl bg-slate-50 p-3 text-sm">💬 {final.explanation}</p>}
+          {final.explanation && <p className="flex gap-2 rounded-2xl bg-brand-50/60 p-3 text-sm">
+              <Icon as={MessageSquareText} size={16} className="mt-0.5 shrink-0 text-brand-600" /> {final.explanation}
+            </p>}
           {!solution ? (
             <Button variant="ghost" onClick={loadSolution} className="w-full">
-              ▶ Lihat penyelesaian lengkap
+              <Icon as={Play} size={16} /> Lihat penyelesaian lengkap
             </Button>
           ) : (
             <SolutionPlayer steps={solution.steps} />
@@ -496,16 +506,16 @@ function Stepper({ state, view }: { state: ModelingState; view: StepName | 'summ
         return (
           <li key={s} className="flex flex-1 flex-col items-center gap-1 text-center">
             <div className="flex w-full items-center">
-              <span className={`h-0.5 flex-1 ${i === 0 ? 'opacity-0' : st.done || active ? 'bg-brand-500' : 'bg-slate-200'}`} />
+              <span className={`h-0.5 flex-1 ${i === 0 ? 'opacity-0' : st.done || active ? 'bg-brand-500' : 'bg-brand-100'}`} />
               <span
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg ${
-                  st.done ? 'bg-ok-500 text-white' : active ? 'bg-white ring-4 ring-accent-500' : 'bg-slate-100 grayscale'
+                  st.done ? 'glass-btn' : active ? 'bg-white text-brand-700 ring-2 ring-brand-500' : 'bg-brand-50 text-brand-300'
                 }`}
                 aria-current={active ? 'step' : undefined}
               >
-                {st.done ? '✓' : STEP_INFO[s].icon}
+                <Icon as={st.done ? Check : STEP_INFO[s].icon} size={18} />
               </span>
-              <span className={`h-0.5 flex-1 ${i === 4 ? 'opacity-0' : st.done ? 'bg-brand-500' : 'bg-slate-200'}`} />
+              <span className={`h-0.5 flex-1 ${i === 4 ? 'opacity-0' : st.done ? 'bg-brand-500' : 'bg-brand-100'}`} />
             </div>
             <span className={`text-[11px] ${active ? 'font-semibold text-ink' : 'text-ink-muted'}`}>{STEP_INFO[s].label}</span>
           </li>

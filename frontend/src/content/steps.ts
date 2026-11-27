@@ -1,19 +1,21 @@
+import { CircleCheckBig, MessageSquareText, PencilLine, Puzzle, Search } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { StepName } from '../lib/types';
 
 /** Urutan, ikon, dan warna stepper TIDAK boleh berubah antarlayar (CLAUDE.md §6a). */
 export const STEP_ORDER: StepName[] = ['understand', 'formulate', 'solve', 'interpret', 'check'];
 
-export const STEP_INFO: Record<StepName, { icon: string; label: string; instruction: string; autoInstruction?: string }> = {
+export const STEP_INFO: Record<StepName, { icon: LucideIcon; label: string; instruction: string; autoInstruction?: string }> = {
   understand: {
-    icon: '🔍',
+    icon: Search,
     label: 'Pahami',
     instruction: 'Ketuk kata atau angka penting pada cerita. Masukkan ke Diketahui atau Ditanya.',
     autoInstruction: 'Informasi penting sudah ditandai untukmu. Baca, lalu tekan Periksa Langkah.',
   },
-  formulate: { icon: '🧩', label: 'Rumuskan', instruction: 'Pilih kartu model yang cocok, lalu isi datanya dari cerita.' },
-  solve: { icon: '✏️', label: 'Selesaikan', instruction: 'Hitung hasil dari modelmu.' },
-  interpret: { icon: '💬', label: 'Tafsirkan', instruction: 'Kembalikan hasil ke cerita. Pilih kalimat jawaban yang tepat.' },
-  check: { icon: '✅', label: 'Periksa', instruction: 'Apakah jawabanmu masuk akal? Pilih alasannya.' },
+  formulate: { icon: Puzzle, label: 'Rumuskan', instruction: 'Pilih kartu model yang cocok, lalu isi datanya dari cerita.' },
+  solve: { icon: PencilLine, label: 'Selesaikan', instruction: 'Hitung hasil dari modelmu.' },
+  interpret: { icon: MessageSquareText, label: 'Tafsirkan', instruction: 'Kembalikan hasil ke cerita. Pilih kalimat jawaban yang tepat.' },
+  check: { icon: CircleCheckBig, label: 'Periksa', instruction: 'Apakah jawabanmu masuk akal? Pilih alasannya.' },
 };
 
 export const STEP_PROCESS: Record<StepName, 'reasoning' | 'formulate' | 'employ' | 'interpret'> = {

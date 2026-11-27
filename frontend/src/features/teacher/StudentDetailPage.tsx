@@ -1,3 +1,4 @@
+import { Icon } from '../../components/ui/Icons';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import { ErrorBox, Spinner, Stars } from '../../components/ui/Basics';
@@ -48,7 +49,7 @@ export default function StudentDetailPage() {
       {d && (
         <div className="grid gap-4 lg:grid-cols-3">
           <div className="space-y-4">
-            <div className="rounded-card bg-white p-5 shadow-card">
+            <div className="glass rounded-card p-5">
               <p className="mb-3 font-semibold">Progres modul</p>
               <ul className="space-y-2 text-sm">
                 {d.modules.map((m) => (
@@ -64,15 +65,15 @@ export default function StudentDetailPage() {
                 ))}
               </ul>
             </div>
-            <div className="rounded-card bg-white p-5 shadow-card">
+            <div className="glass rounded-card p-5">
               <p className="mb-3 font-semibold">Profil literasi</p>
               <LiteracyBars processes={d.literacy.processes} />
             </div>
           </div>
-          <div className="rounded-card bg-white p-5 shadow-card lg:col-span-2">
+          <div className="glass rounded-card p-5 lg:col-span-2">
             <p className="mb-3 font-semibold">Riwayat jawaban</p>
             {d.history.length === 0 && <p className="text-sm text-ink-muted">Belum ada jawaban.</p>}
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-brand-100">
               {d.history.map((h) => (
                 <li key={h.id} className="py-3 text-sm">
                   <div className="flex justify-between gap-2">
@@ -87,11 +88,12 @@ export default function StudentDetailPage() {
                   {h.answer && <p className="text-ink-muted">Jawaban: {answerText(h.answer)}</p>}
                   {h.misconception_code && <p className="text-xs text-amber-800">{MISCONCEPTION_NAMES[h.misconception_code]}</p>}
                   {h.steps.length > 0 && (
-                    <ul className="mt-2 grid gap-1 rounded-xl bg-slate-50 p-2 text-xs">
+                    <ul className="mt-2 grid gap-1 rounded-xl bg-brand-50/60 p-2 text-xs">
                       {h.steps.map((s, i) => (
                         <li key={i} className="flex justify-between gap-2">
                           <span>
-                            {STEP_INFO[s.step].icon} {STEP_INFO[s.step].label} (percobaan {s.try_number})
+                            <Icon as={STEP_INFO[s.step].icon} size={13} className="mr-1 inline text-brand-600" />
+                            {STEP_INFO[s.step].label} (percobaan {s.try_number})
                             {s.step === 'formulate' && s.input.model ? ` — model: ${String((s.input.model as { kind?: string }).kind ?? '')}` : ''}
                             {s.misconception_code ? ` · ${s.misconception_code}` : ''}
                           </span>

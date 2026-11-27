@@ -1,3 +1,5 @@
+import { Map as MapIcon, X } from 'lucide-react';
+import { Icon } from '../../components/ui/Icons';
 import NumberField from '../../components/ui/NumberField';
 import { DIR_OPTIONS, cardOf } from '../../content/modelCards';
 import type { Dir, Model, MPoint, Move } from '../../lib/math/models/types';
@@ -13,8 +15,8 @@ export default function ModelBuilder({ model, onChange, disabled }: { model: Mod
   return (
     <div className="space-y-4">
       {card && (
-        <p className="rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-800">
-          <span className="mr-1">{card.icon}</span>
+        <p className="flex flex-wrap items-center gap-x-1.5 rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-800">
+          <Icon as={card.icon} size={16} />
           <strong>{card.name}</strong> — {card.notation}
         </p>
       )}
@@ -79,7 +81,7 @@ export default function ModelBuilder({ model, onChange, disabled }: { model: Mod
                 disabled={disabled}
                 onClick={() => set({ parallel_to: ax })}
                 className={`min-h-[44px] rounded-xl border-2 px-3 text-sm font-semibold ${
-                  model.parallel_to === ax ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-slate-200 text-ink-muted'
+                  model.parallel_to === ax ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-brand-100 text-ink-muted'
                 }`}
               >
                 Sejajar sumbu {ax.toUpperCase()}
@@ -138,7 +140,7 @@ export default function ModelBuilder({ model, onChange, disabled }: { model: Mod
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <select
                 aria-label="Sumbu batas"
-                className="h-11 rounded-xl border-2 border-slate-200 px-2"
+                className="h-11 rounded-xl border-2 border-brand-100 px-2"
                 value={model.boundary.axis}
                 disabled={disabled}
                 onChange={(e) => set({ boundary: { ...model.boundary!, axis: e.target.value as 'x' | 'y' } })}
@@ -193,7 +195,7 @@ function PointRow({
             disabled={disabled}
             maxLength={24}
             onChange={(e) => onChange({ ...p, label: e.target.value })}
-            className="ml-1 h-11 w-36 rounded-xl border-2 border-slate-200 px-2 text-sm font-normal outline-none focus:border-brand-500"
+            className="ml-1 h-11 w-36 rounded-xl border-2 border-brand-100 px-2 text-sm font-normal outline-none focus:border-brand-500"
           />
         )}
       </div>
@@ -222,7 +224,7 @@ function MoveRow({
         value={move.dir}
         disabled={disabled}
         onChange={(e) => onChange({ ...move, dir: e.target.value as Dir })}
-        className="h-11 rounded-xl border-2 border-slate-200 bg-white px-2 text-sm"
+        className="h-11 rounded-xl border-2 border-brand-100 bg-white px-2 text-sm"
       >
         <option value="">pilih arah</option>
         {DIR_OPTIONS.map((o) => (
@@ -240,8 +242,8 @@ function MoveRow({
         disabled={disabled}
       />
       {onRemove && (
-        <button type="button" onClick={onRemove} disabled={disabled} aria-label={`Hapus perpindahan ${index + 1}`} className="h-11 w-11 rounded-xl text-bad-700">
-          ✕
+        <button type="button" onClick={onRemove} disabled={disabled} aria-label={`Hapus perpindahan ${index + 1}`} className="flex h-11 w-11 items-center justify-center rounded-xl text-bad-700 hover:bg-bad-50">
+          <Icon as={X} size={18} />
         </button>
       )}
     </div>
@@ -251,7 +253,7 @@ function MoveRow({
 function ScaleRow({ model, onChange, disabled }: { model: Model; onChange: (m: Model) => void; disabled?: boolean }) {
   const sc = model.scale;
   return (
-    <div className="space-y-2 rounded-2xl border-2 border-dashed border-slate-200 p-3">
+    <div className="space-y-2 rounded-2xl border-2 border-dashed border-brand-100 p-3">
       <label className="flex items-center gap-2 text-sm font-medium">
         <input
           type="checkbox"
@@ -260,7 +262,7 @@ function ScaleRow({ model, onChange, disabled }: { model: Model; onChange: (m: M
           disabled={disabled}
           onChange={(e) => onChange({ ...model, scale: e.target.checked ? { per_unit: 1, unit: 'm' } : null })}
         />
-        🗺️ Pakai skala (MP-7)
+        <Icon as={MapIcon} size={16} className="text-brand-600" /> Pakai skala (MP-7)
       </label>
       {sc && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -277,7 +279,7 @@ function ScaleRow({ model, onChange, disabled }: { model: Model; onChange: (m: M
             value={sc.unit}
             disabled={disabled}
             onChange={(e) => onChange({ ...model, scale: { ...sc, unit: e.target.value } })}
-            className="h-11 rounded-xl border-2 border-slate-200 bg-white px-2"
+            className="h-11 rounded-xl border-2 border-brand-100 bg-white px-2"
           >
             {['cm', 'm', 'km'].map((u) => (
               <option key={u} value={u}>

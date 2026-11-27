@@ -1,3 +1,5 @@
+import { GraduationCap, Presentation } from 'lucide-react';
+import { Icon } from '../../components/ui/Icons';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -116,9 +118,10 @@ export function RegisterPage() {
             role="radio"
             aria-checked={role === r}
             onClick={() => setRole(r)}
-            className={`min-h-[44px] rounded-xl text-sm font-semibold ${role === r ? 'bg-white text-brand-700 shadow' : 'text-brand-600'}`}
+            className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl text-sm font-semibold ${role === r ? 'bg-white text-brand-700 shadow' : 'text-brand-600'}`}
           >
-            {r === 'student' ? '🧑‍🎓 Siswa' : '👩‍🏫 Guru'}
+            <Icon as={r === 'student' ? GraduationCap : Presentation} size={16} />
+            {r === 'student' ? 'Siswa' : 'Guru'}
           </button>
         ))}
       </div>
@@ -176,7 +179,7 @@ export function JoinClassPage() {
       <form id="join" onSubmit={submit} className="mt-6 space-y-4">
         <input
           aria-label="Kode kelas"
-          className="w-full rounded-2xl border-2 border-slate-200 py-4 text-center text-3xl font-bold uppercase tracking-[0.4em] outline-none focus:border-brand-500"
+          className="w-full rounded-2xl border-2 border-brand-100 py-4 text-center text-3xl font-bold uppercase tracking-[0.4em] outline-none focus:border-brand-500"
           value={code}
           maxLength={6}
           autoCapitalize="characters"

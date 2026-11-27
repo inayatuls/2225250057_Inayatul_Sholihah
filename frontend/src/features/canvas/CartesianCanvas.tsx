@@ -1,3 +1,5 @@
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Keyboard, Minus, Plus } from 'lucide-react';
+import { Icon } from '../../components/ui/Icons';
 import { useId, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as RPointerEvent } from 'react';
 import NumberField from '../../components/ui/NumberField';
@@ -353,7 +355,7 @@ export default function CartesianCanvas({
           </defs>
 
           {(display?.quadrant || selectedQuadrant) && (
-            <rect {...quadRect((selectedQuadrant ?? display?.quadrant) as Quadrant)} fill="#4351A8" opacity={0.12} />
+            <rect {...quadRect((selectedQuadrant ?? display?.quadrant) as Quadrant)} fill="#6650C9" opacity={0.12} />
           )}
 
           {showQuadLabels &&
@@ -364,7 +366,7 @@ export default function CartesianCanvas({
                 y={quadrantLabelPos[q][1]}
                 fontSize={fs(30)}
                 fontWeight={700}
-                fill="#4351A8"
+                fill="#6650C9"
                 opacity={0.13}
                 textAnchor="middle"
                 dominantBaseline="middle"
@@ -472,8 +474,8 @@ export default function CartesianCanvas({
             const isSel = !!onSelectGiven && selectedGiven === p.label;
             return (
               <g key={`p${i}`}>
-                {onSelectGiven && <circle cx={tx(p.x)} cy={ty(p.y)} r={18} fill={isSel ? '#F5678D' : '#4351A8'} opacity={isSel ? 0.3 : 0.08} />}
-                <circle cx={tx(p.x)} cy={ty(p.y)} r={8} fill={isSel ? '#E44D77' : '#475569'} />
+                {onSelectGiven && <circle cx={tx(p.x)} cy={ty(p.y)} r={18} fill={isSel ? '#A08CEA' : '#6650C9'} opacity={isSel ? 0.3 : 0.08} />}
+                <circle cx={tx(p.x)} cy={ty(p.y)} r={8} fill={isSel ? '#5440AE' : '#475569'} />
                 {text && (
                   <text x={lp.x} y={lp.y} fontSize={fs(16)} fontWeight={600} fill="#1E2340" textAnchor={lp.anchor} paintOrder="stroke" stroke="#fff" strokeWidth={4}>
                     {text}
@@ -511,18 +513,18 @@ export default function CartesianCanvas({
               aria-label="Perbesar"
               onClick={() => zoom(1)}
               disabled={view.zoom >= ZOOMS[ZOOMS.length - 1]}
-              className="h-9 w-9 rounded-xl bg-white/95 text-lg font-bold text-brand-700 shadow disabled:opacity-40"
+              className="flex h-9 w-9 items-center justify-center rounded-xl glass-soft text-brand-700 disabled:opacity-40"
             >
-              +
+              <Icon as={Plus} size={18} />
             </button>
             <button
               type="button"
               aria-label="Perkecil"
               onClick={() => zoom(-1)}
               disabled={!zoomed}
-              className="h-9 w-9 rounded-xl bg-white/95 text-lg font-bold text-brand-700 shadow disabled:opacity-40"
+              className="flex h-9 w-9 items-center justify-center rounded-xl glass-soft text-brand-700 disabled:opacity-40"
             >
-              −
+              <Icon as={Minus} size={18} />
             </button>
             {zoomed && (
               <span className="rounded-lg bg-white/95 px-1 text-center text-[10px] font-semibold text-brand-700 shadow">{view.zoom}×</span>
@@ -548,10 +550,10 @@ export default function CartesianCanvas({
             <div className="flex items-center gap-1" aria-label="Geser titik terpilih">
               {(
                 [
-                  ['◀', -1, 0, 'Geser kiri'],
-                  ['▲', 0, 1, 'Geser atas'],
-                  ['▼', 0, -1, 'Geser bawah'],
-                  ['▶', 1, 0, 'Geser kanan'],
+                  [ChevronLeft, -1, 0, 'Geser kiri'],
+                  [ChevronUp, 0, 1, 'Geser atas'],
+                  [ChevronDown, 0, -1, 'Geser bawah'],
+                  [ChevronRight, 1, 0, 'Geser kanan'],
                 ] as const
               ).map(([icon, dx, dy, label]) => (
                 <button
@@ -560,9 +562,9 @@ export default function CartesianCanvas({
                   aria-label={label}
                   disabled={userPoints.length === 0}
                   onClick={() => nudge(dx, dy)}
-                  className="h-11 w-11 rounded-xl bg-brand-50 font-bold text-brand-700 active:scale-95 disabled:opacity-40"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl glass-soft text-brand-700 transition active:scale-95 disabled:opacity-40"
                 >
-                  {icon}
+                  <Icon as={icon} size={20} />
                 </button>
               ))}
             </div>
@@ -600,7 +602,7 @@ export default function CartesianCanvas({
                   aria-checked={i === sel}
                   onClick={() => setSelected(i)}
                   className={`min-h-[36px] rounded-full border-2 px-3 text-xs font-semibold ${
-                    i === sel ? 'border-point bg-orange-50 text-orange-700' : 'border-slate-200 text-ink-muted'
+                    i === sel ? 'border-point bg-orange-50 text-orange-700' : 'border-brand-100 text-ink-muted'
                   }`}
                 >
                   {labelOf(i) || `#${i + 1}`} {coordText(p[0], p[1])}
@@ -609,9 +611,9 @@ export default function CartesianCanvas({
             </div>
           )}
           {showCoordInput && (
-            <div className="rounded-2xl bg-slate-50 p-3">
-              <button type="button" onClick={() => setTypeOpen((v) => !v)} className="text-sm font-semibold text-brand-700" aria-expanded={typeOpen}>
-                ⌨️ Atau ketik koordinat {typeOpen ? '▴' : '▾'}
+            <div className="rounded-2xl bg-brand-50/60 p-3">
+              <button type="button" onClick={() => setTypeOpen((v) => !v)} className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700" aria-expanded={typeOpen}>
+                <Icon as={Keyboard} size={16} /> Atau ketik koordinat <Icon as={typeOpen ? ChevronUp : ChevronDown} size={16} />
               </button>
               {typeOpen && (
                 <div className="mt-2 flex flex-wrap items-center gap-1 text-lg font-semibold">
@@ -622,7 +624,7 @@ export default function CartesianCanvas({
                   <button
                     type="button"
                     onClick={placeTyped}
-                    className="ml-1 h-11 rounded-xl bg-brand-600 px-3 text-sm font-semibold text-white"
+                    className="ml-1 h-11 glass-btn rounded-xl px-3 text-sm font-semibold"
                   >
                     {userPoints.length < maxPoints ? `Taruh${pointLabels?.[userPoints.length] ? ` ${pointLabels[userPoints.length]}` : ''}` : `Pindahkan ${labelOf(sel) || 'titik'}`}
                   </button>

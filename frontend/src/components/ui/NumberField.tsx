@@ -58,7 +58,7 @@ export default function NumberField({
         disabled={disabled}
         placeholder={placeholder}
         onChange={(e) => update(e.target.value)}
-        className={`${width} h-11 rounded-xl border-2 border-slate-200 bg-white px-2 text-center text-base font-semibold text-ink outline-none focus:border-brand-500 disabled:bg-slate-50`}
+        className={`${width} h-11 rounded-xl border-2 border-brand-100 bg-white px-2 text-center text-base font-semibold text-ink outline-none focus:border-brand-500 disabled:bg-brand-50/60`}
       />
       {unit && <span className="text-sm text-ink-muted">{unit}</span>}
     </span>

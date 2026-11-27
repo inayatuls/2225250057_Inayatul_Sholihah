@@ -2,35 +2,34 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import BottomNav from '../../app/BottomNav';
 import { ErrorBox, Spinner, Stars } from '../../components/ui/Basics';
-import { IconLock } from '../../components/ui/Icons';
+import { Brain, Flame, LineChart, MessageSquareText, PencilLine, Puzzle, RotateCcw, Sprout, Trophy } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { Icon, IconLock } from '../../components/ui/Icons';
 import Screen from '../../components/ui/Screen';
 import { api, errorMessage } from '../../lib/api';
 import type { ModuleSummary } from '../../lib/types';
 
 /** Tampilan tiap level: warna & deskripsi singkat (teks tampilan di satu tempat). */
-const LEVEL_STYLE: Record<string, { emoji: string; label: string; ring: string; chip: string; bar: string; topics: string[] }> = {
+const LEVEL_STYLE: Record<string, { icon: LucideIcon; label: string; chip: string; bar: string; topics: string[] }> = {
   L1: {
-    emoji: '🌱',
+    icon: Sprout,
     label: 'Mudah',
-    ring: 'border-ok-500/40',
     chip: 'bg-ok-50 text-ok-700',
     bar: 'bg-ok-500',
     topics: ['Sumbu X dan sumbu Y', 'Menaruh titik', 'Membaca koordinat'],
   },
   L2: {
-    emoji: '🔥',
+    icon: Flame,
     label: 'Sedang',
-    ring: 'border-amber-400/60',
     chip: 'bg-amber-50 text-amber-800',
     bar: 'bg-amber-400',
     topics: ['Kuadran', 'Geseran titik', 'Jarak sederhana'],
   },
   L3: {
-    emoji: '🏆',
+    icon: Trophy,
     label: 'Sulit',
-    ring: 'border-accent-500/50',
-    chip: 'bg-bad-50 text-bad-700',
-    bar: 'bg-accent-500',
+    chip: 'bg-brand-100 text-brand-800',
+    bar: 'bg-brand-600',
     topics: ['Soal cerita', 'Analisis titik', 'Penalaran & kombinasi konsep'],
   },
 };
@@ -53,8 +52,8 @@ export default function PracticeLevelsPage() {
               {done} dari {data.length} level selesai
             </span>
           </div>
-          <div className="h-3 overflow-hidden rounded-full bg-brand-50">
-            <div className="h-full rounded-full bg-teal-400 transition-all" style={{ width: `${(done / Math.max(1, data.length)) * 100}%` }} />
+          <div className="h-1.5 overflow-hidden rounded-full bg-brand-100">
+            <div className="h-full rounded-full bg-brand-400 transition-all" style={{ width: `${(done / Math.max(1, data.length)) * 100}%` }} />
           </div>
         </div>
       )}
@@ -68,11 +67,11 @@ export default function PracticeLevelsPage() {
           const completed = lv.progress.status === 'completed';
           const started = lv.progress.status !== 'not_started' && !locked;
           return (
-            <li key={lv.code} className={`rounded-card border-2 p-5 ${locked ? 'border-slate-100 bg-slate-50' : `${st.ring} bg-white`}`}>
+            <li key={lv.code} className={`rounded-card p-5 ${locked ? 'hairline bg-white/35' : 'glass'}`}>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl ${locked ? 'bg-slate-100 grayscale' : st.chip}`}>
-                    {st.emoji}
+                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${locked ? 'bg-brand-50 text-ink-soft' : st.chip}`}>
+                    <Icon as={st.icon} size={22} />
                   </span>
                   <div>
                     <p className={`text-xs font-semibold uppercase tracking-wide ${locked ? 'text-ink-soft' : 'text-accent-500'}`}>
@@ -89,7 +88,7 @@ export default function PracticeLevelsPage() {
 
               <ul className="mt-3 flex flex-wrap gap-1.5">
                 {st.topics.map((t) => (
-                  <li key={t} className={`rounded-full px-2.5 py-1 text-xs ${locked ? 'bg-slate-100 text-ink-soft' : 'bg-brand-50 text-brand-700'}`}>
+                  <li key={t} className={`rounded-full px-2.5 py-1 text-xs ${locked ? 'bg-brand-50/60 text-ink-soft' : 'bg-brand-50 text-brand-700'}`}>
                     {t}
                   </li>
                 ))}
@@ -101,7 +100,7 @@ export default function PracticeLevelsPage() {
                     <span>Skor terbaik</span>
                     <span className="font-semibold text-ink">{lv.progress.best_score}</span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-1.5 overflow-hidden rounded-full bg-brand-100">
                     <div className={`h-full rounded-full ${st.bar}`} style={{ width: `${lv.progress.best_score}%` }} />
                   </div>
                 </div>
@@ -112,9 +111,10 @@ export default function PracticeLevelsPage() {
               ) : (
                 <Link
                   to={`/latihan/${lv.code}`}
-                  className="mt-4 flex min-h-[48px] items-center justify-center rounded-2xl bg-accent-500 font-semibold text-white transition hover:bg-accent-600"
+                  className="mt-4 flex min-h-[48px] items-center justify-center gap-2 rounded-2xl glass-btn font-semibold"
                 >
-                  {completed ? '🔁 Ulangi Latihan' : 'Mulai Latihan'}
+                  {completed && <Icon as={RotateCcw} size={18} />}
+                  {completed ? 'Ulangi Latihan' : 'Mulai Latihan'}
                 </Link>
               )}
             </li>
@@ -132,11 +132,11 @@ export default function PracticeLevelsPage() {
 }
 
 /** Ikon & warna tiap indikator literasi matematika (set G1–G4). */
-const GRAPH_STYLE: Record<string, { emoji: string; indicator: string; chip: string }> = {
-  G1: { emoji: '🧠', indicator: 'Mathematical Reasoning', chip: 'bg-amber-50 text-amber-800' },
-  G2: { emoji: '🧩', indicator: 'Formulating', chip: 'bg-brand-50 text-brand-700' },
-  G3: { emoji: '✏️', indicator: 'Employing', chip: 'bg-teal-400/15 text-teal-700' },
-  G4: { emoji: '💬', indicator: 'Interpreting & Evaluating', chip: 'bg-bad-50 text-bad-700' },
+const GRAPH_STYLE: Record<string, { icon: LucideIcon; indicator: string; chip: string }> = {
+  G1: { icon: Brain, indicator: 'Mathematical Reasoning', chip: 'bg-amber-50 text-amber-800' },
+  G2: { icon: Puzzle, indicator: 'Formulating', chip: 'bg-brand-100 text-brand-700' },
+  G3: { icon: PencilLine, indicator: 'Employing', chip: 'bg-ok-50 text-ok-700' },
+  G4: { icon: MessageSquareText, indicator: 'Interpreting & Evaluating', chip: 'bg-fuchsia-50 text-fuchsia-800' },
 };
 
 /** Literasi Grafik: soal interaktif di bidang Kartesius per indikator literasi (selalu terbuka). */
@@ -147,8 +147,8 @@ function GraphSets() {
   });
   return (
     <section className="mt-8" aria-labelledby="literasi-grafik">
-      <h2 id="literasi-grafik" className="text-lg font-semibold">
-        📈 Literasi Grafik Interaktif
+      <h2 id="literasi-grafik" className="flex items-center gap-2 text-lg font-semibold">
+        <Icon as={LineChart} size={20} className="text-brand-600" /> Literasi Grafik Interaktif
       </h2>
       <p className="mb-4 text-sm text-ink-muted">
         Taruh, pilih, dan baca titik langsung di bidang Kartesius. Satu set untuk setiap indikator literasi matematika.
@@ -161,9 +161,11 @@ function GraphSets() {
           const completed = s.progress.status === 'completed';
           const started = s.progress.status !== 'not_started';
           return (
-            <li key={s.code} className="flex flex-col rounded-card border-2 border-brand-100 bg-white p-4">
+            <li key={s.code} className="flex flex-col glass rounded-card p-4">
               <div className="flex items-start justify-between gap-2">
-                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-xl ${st.chip}`}>{st.emoji}</span>
+                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${st.chip}`}>
+                  <Icon as={st.icon} size={20} />
+                </span>
                 <Stars count={s.progress.stars} />
               </div>
               <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-accent-500">
@@ -176,9 +178,10 @@ function GraphSets() {
               {started && <p className="mt-1 text-xs text-ink-muted">Skor terbaik: {s.progress.best_score}</p>}
               <Link
                 to={`/latihan/${s.code}`}
-                className="mt-3 flex min-h-[48px] items-center justify-center rounded-2xl bg-brand-600 font-semibold text-white transition hover:bg-brand-700"
+                className="mt-3 flex min-h-[48px] items-center justify-center gap-2 rounded-2xl glass-soft font-semibold text-brand-700 transition hover:bg-white/70"
               >
-                {completed ? '🔁 Ulangi' : 'Mulai'}
+                {completed && <Icon as={RotateCcw} size={16} />}
+                {completed ? 'Ulangi' : 'Mulai'}
               </Link>
             </li>
           );

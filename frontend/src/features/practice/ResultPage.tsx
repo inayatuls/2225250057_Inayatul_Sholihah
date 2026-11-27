@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowRight, Check, ChevronDown, ChevronUp, ClipboardList, Lock, RotateCcw, X } from 'lucide-react';
 import { Button, Stars } from '../../components/ui/Basics';
+import { Icon } from '../../components/ui/Icons';
 import Screen, { FooterButton } from '../../components/ui/Screen';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
@@ -52,15 +54,15 @@ export default function ResultPage() {
       footer={<FooterButton onClick={() => navigate(home)}>{state.level ? 'Kembali ke Daftar Latihan' : 'Kembali ke Beranda'}</FooterButton>}
     >
       <h1 className="mt-10 text-center text-xl font-medium">Hasil {state.title}</h1>
-      <div className="relative mx-auto mt-6 max-w-sm rounded-card bg-white px-6 pb-8 pt-8 text-center text-ink shadow-card">
-        <span className="absolute -left-3 top-[44%] h-6 w-6 rounded-full bg-brand-600" aria-hidden />
-        <span className="absolute -right-3 top-[44%] h-6 w-6 rounded-full bg-brand-600" aria-hidden />
+      <div className="glass-strong relative mx-auto mt-6 max-w-sm rounded-card px-6 pb-8 pt-8 text-center text-ink">
+        <span className="absolute -left-3 top-[44%] h-6 w-6 rounded-full bg-[#48369A]" aria-hidden />
+        <span className="absolute -right-3 top-[44%] h-6 w-6 rounded-full bg-[#48369A]" aria-hidden />
         <p className="text-lg font-medium">{good ? 'Selamat! Skormu' : 'Ayo, terus berlatih! Skormu'}</p>
         <p className="mt-1 text-5xl font-bold">{avg}%</p>
         <p className="mt-2 text-sm font-semibold text-ink-muted">
           Benar {state.correct} dari {state.total} soal
         </p>
-        <div className="my-6 border-t-2 border-dashed border-slate-200" />
+        <div className="my-6 border-t-2 border-dashed border-brand-100" />
         <p className="text-sm text-ink-muted">{stars > 0 ? 'Kamu mendapatkan lencana' : 'Kumpulkan skor 50 untuk lencana pertama'}</p>
         <Medal active={stars > 0} />
         <Stars count={stars} size="text-3xl" />
@@ -69,7 +71,7 @@ export default function ResultPage() {
       {state.level && (
         <div className="mx-auto mt-5 max-w-sm space-y-2">
           <Button className="w-full" onClick={() => navigate(`/latihan/${state.code}`, { replace: true })}>
-            🔁 Ulangi Latihan
+            <Icon as={RotateCcw} size={18} /> Ulangi Latihan
           </Button>
           {next && (
             <Button
@@ -78,24 +80,26 @@ export default function ResultPage() {
               disabled={!nextOpen}
               onClick={() => navigate(`/latihan/${next.code}`)}
             >
-              {nextOpen ? `➡️ Lanjut ke ${isGraph ? `${next.code} ` : ''}${next.title}` : `🔒 ${next.title} terkunci`}
+              <Icon as={nextOpen ? ArrowRight : Lock} size={18} />
+              {nextOpen ? `Lanjut ke ${isGraph ? `${next.code} ` : ''}${next.title}` : `${next.title} terkunci`}
             </Button>
           )}
           {!next && levels.data && (
             <p className="text-center text-sm text-white/80">
-              {isGraph ? '🎉 Kamu sudah mencoba set grafik terakhir!' : '🎉 Kamu sudah sampai level tertinggi!'}
+              {isGraph ? 'Kamu sudah mencoba set grafik terakhir.' : 'Kamu sudah sampai level tertinggi.'}
             </p>
           )}
           {state.items && state.items.length > 0 && (
-            <div className="rounded-card bg-white/10 p-4">
-              <button type="button" onClick={() => setShowReview((v) => !v)} className="w-full text-left text-sm font-semibold" aria-expanded={showReview}>
-                📋 Ringkasan jawaban {showReview ? '▴' : '▾'}
+            <div className="glass-dark rounded-card p-4">
+              <button type="button" onClick={() => setShowReview((v) => !v)} className="flex w-full items-center gap-2 text-left text-sm font-semibold" aria-expanded={showReview}>
+                <Icon as={ClipboardList} size={16} /> <span className="flex-1">Ringkasan jawaban</span>
+                <Icon as={showReview ? ChevronUp : ChevronDown} size={16} />
               </button>
               {showReview && (
                 <ol className="mt-3 space-y-2 text-sm">
                   {state.items.map((it, i) => (
                     <li key={i} className="flex gap-2">
-                      <span className={`shrink-0 font-bold ${it.correct ? 'text-ok-500' : 'text-accent-400'}`}>{it.correct ? '✓' : '✗'}</span>
+                      <Icon as={it.correct ? Check : X} size={16} className={`mt-0.5 shrink-0 ${it.correct ? 'text-emerald-300' : 'text-rose-300'}`} aria-label={it.correct ? 'Benar' : 'Salah'} />
                       <span className="text-white/90">
                         {i + 1}. {it.prompt}
                       </span>
@@ -127,8 +131,8 @@ export default function ResultPage() {
 function Medal({ active }: { active: boolean }) {
   return (
     <svg viewBox="0 0 120 120" className={`mx-auto my-3 h-28 w-28 ${active ? '' : 'opacity-30 grayscale'}`} aria-hidden>
-      <path d="M38 8h18l10 34H48z" fill="#F5678D" />
-      <path d="M82 8H64L54 42h18z" fill="#4351A8" />
+      <path d="M38 8h18l10 34H48z" fill="#A08CEA" />
+      <path d="M82 8H64L54 42h18z" fill="#6650C9" />
       <rect x="44" y="38" width="32" height="10" rx="3" fill="#F97316" />
       <circle cx="60" cy="76" r="30" fill="#F97316" />
       <circle cx="60" cy="76" r="21" fill="#FBBF24" />

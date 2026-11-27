@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, Modal } from '../../components/ui/Basics';
 import { api } from '../../lib/api';
 
-const FACES = ['😌', '🙂', '🙂', '😐', '😐', '😐', '😕', '😣', '😫'];
+const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 /** Skala beban kognitif Paas (1–9), cukup satu ketukan (< 10 detik). */
 export default function PaasModal({ open, context, onClose }: { open: boolean; context: string; onClose: () => void }) {
@@ -25,7 +25,7 @@ export default function PaasModal({ open, context, onClose }: { open: boolean; c
       <p className="text-lg font-semibold">Seberapa besar usaha berpikirmu tadi?</p>
       <p className="mt-1 text-sm text-ink-muted">Pilih 1 (sangat ringan) sampai 9 (sangat berat). Tidak ada jawaban benar atau salah.</p>
       <div className="mt-4 grid grid-cols-9 gap-1" role="radiogroup" aria-label="Skala usaha 1 sampai 9">
-        {FACES.map((f, i) => (
+        {LEVELS.map((n, i) => (
           <button
             key={i}
             type="button"
@@ -33,12 +33,11 @@ export default function PaasModal({ open, context, onClose }: { open: boolean; c
             aria-checked={rating === i + 1}
             aria-label={`${i + 1}`}
             onClick={() => setRating(i + 1)}
-            className={`flex h-14 flex-col items-center justify-center rounded-xl border-2 text-xs ${
-              rating === i + 1 ? 'border-brand-500 bg-brand-50' : 'border-slate-200'
+            className={`flex h-12 items-center justify-center rounded-xl border transition ${
+              rating === i + 1 ? 'glass-btn' : 'glass-soft text-ink hover:border-brand-300'
             }`}
           >
-            <span className="text-base">{f}</span>
-            <span className="font-semibold">{i + 1}</span>
+            <span className="text-base font-semibold">{n}</span>
           </button>
         ))}
       </div>

@@ -28,7 +28,7 @@ export default function TeacherHome() {
 
   return (
     <TeacherLayout title="Kelas Saya">
-      <form onSubmit={create} className="mb-6 flex flex-wrap gap-2 rounded-card bg-white p-4 shadow-card">
+      <form onSubmit={create} className="mb-6 flex flex-wrap gap-2 glass rounded-card p-4">
         <input className={`${inputClass} max-w-xs`} placeholder="Nama kelas, mis. VIII-A" value={name} maxLength={50} onChange={(e) => setName(e.target.value)} />
         <Button type="submit" disabled={!name.trim()}>
           + Buat Kelas
@@ -39,7 +39,7 @@ export default function TeacherHome() {
       {error && <ErrorBox message={errorMessage(error)} />}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {data?.map((c) => (
-          <Link key={c.id} to={`/guru/kelas/${c.id}`} className={`rounded-card bg-white p-5 shadow-card hover:ring-2 hover:ring-brand-500 ${c.is_archived ? 'opacity-60' : ''}`}>
+          <Link key={c.id} to={`/guru/kelas/${c.id}`} className={`glass rounded-card p-5 hover:ring-2 hover:ring-brand-500 ${c.is_archived ? 'opacity-60' : ''}`}>
             <p className="text-lg font-semibold">{c.name}</p>
             <p className="mt-1 text-sm text-ink-muted">{c.student_count} siswa{c.is_archived ? ' · diarsipkan' : ''}</p>
             <p className="mt-3 inline-block rounded-xl bg-brand-50 px-3 py-1 font-mono text-lg font-bold tracking-widest text-brand-700">{c.join_code}</p>

@@ -1,6 +1,7 @@
+import { Check, Lightbulb } from 'lucide-react';
 import { useState } from 'react';
 import { Button, Feedback, Highlighted, Modal, OptionButton } from '../../components/ui/Basics';
-import { IconChevron, IconHint } from '../../components/ui/Icons';
+import { Icon, IconChevron, IconHint } from '../../components/ui/Icons';
 import NumberField, { PointField } from '../../components/ui/NumberField';
 import { FooterButton } from '../../components/ui/Screen';
 import { MISCONCEPTION_NAMES } from '../../content/steps';
@@ -162,7 +163,7 @@ export default function QuestionView({ question: q, header, onDone, isLast, sing
       {hints.length > 0 && (
         <ul className="mt-3 space-y-1 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">
           {hints.map((h, i) => (
-            <li key={i}>💡 {h.text}</li>
+            <li key={i} className="flex gap-2"><Icon as={Lightbulb} size={16} className="mt-0.5 shrink-0" /> {h.text}</li>
           ))}
         </ul>
       )}
@@ -209,7 +210,7 @@ export default function QuestionView({ question: q, header, onDone, isLast, sing
                     disabled={finished}
                   />
                   {correctValues && !result?.is_correct && (
-                    <span className="text-sm font-semibold text-ok-700">✓ {correctValues[f.key]}</span>
+                    <span className="inline-flex items-center gap-1 text-sm font-semibold text-ok-700"><Icon as={Check} size={14} /> {correctValues[f.key]}</span>
                   )}
                 </span>
               </div>

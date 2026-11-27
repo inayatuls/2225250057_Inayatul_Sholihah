@@ -1,3 +1,5 @@
+import { Compass, Eye, Map as MapIcon, MapPin, Minus, RectangleHorizontal, Ruler, Sparkles, Triangle } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { fmt, pt } from '../lib/math/models/engine';
 import type { Model, ModelKind, ModelResult, Quantity } from '../lib/math/models/types';
 
@@ -5,7 +7,7 @@ export interface ModelCard {
   kind: Exclude<ModelKind, 'composite'>;
   code: string;
   name: string;
-  icon: string;
+  icon: LucideIcon;
   usedWhen: string;
   notation: string;
   example: string;
@@ -18,7 +20,7 @@ export const MODEL_CARDS: ModelCard[] = [
     kind: 'translate',
     code: 'MP-1',
     name: 'Titik dari Titik Acuan',
-    icon: '📍',
+    icon: MapPin,
     usedWhen: 'Mencari letak tempat jika diketahui posisinya dari tempat lain.',
     notation: 'B = (x_A + a, y_A + b)',
     example: 'Sekolah 5 satuan ke timur dan 3 satuan ke utara dari rumah.',
@@ -28,7 +30,7 @@ export const MODEL_CARDS: ModelCard[] = [
     kind: 'route_chain',
     code: 'MP-2',
     name: 'Rute Berantai',
-    icon: '🧭',
+    icon: Compass,
     usedWhen: 'Ada beberapa perpindahan berturut-turut; mencari posisi akhir dan jarak tempuh.',
     notation: 'P = (x₀ + Σa, y₀ + Σb)',
     example: 'Kurir berjalan 4 ke utara, 5 ke barat, lalu 1 ke selatan.',
@@ -38,7 +40,7 @@ export const MODEL_CARDS: ModelCard[] = [
     kind: 'axis_distance',
     code: 'MP-3',
     name: 'Jarak Sejajar Sumbu',
-    icon: '📏',
+    icon: Ruler,
     usedWhen: 'Mengukur jarak dua titik yang segaris mendatar atau tegak.',
     notation: 'd = |x₂ − x₁| atau |y₂ − y₁|',
     example: 'Jarak rumah Ayu (−4, 3) dan rumah Bima (2, 3).',
@@ -48,7 +50,7 @@ export const MODEL_CARDS: ModelCard[] = [
     kind: 'relative_position',
     code: 'MP-4',
     name: 'Posisi Relatif',
-    icon: '👀',
+    icon: Eye,
     usedWhen: 'Mencari letak suatu tempat jika dilihat dari tempat lain.',
     notation: '(x_B − x_A, y_B − y_A)',
     example: 'Pasar berada di mana jika dilihat dari balai desa?',
@@ -58,7 +60,7 @@ export const MODEL_CARDS: ModelCard[] = [
     kind: 'axis_line',
     code: 'MP-5',
     name: 'Garis Sejajar Sumbu',
-    icon: '➖',
+    icon: Minus,
     usedWhen: 'Jalan, pagar, atau rel lurus; mencari titik terdekat di garis.',
     notation: 'y = k (sejajar sumbu X) atau x = k (sejajar sumbu Y)',
     example: 'Jalan melewati (−4, 2) dan (6, 2). Rumah di (1, −3).',
@@ -68,7 +70,7 @@ export const MODEL_CARDS: ModelCard[] = [
     kind: 'rect_shape',
     code: 'MP-6',
     name: 'Persegi Panjang',
-    icon: '▭',
+    icon: RectangleHorizontal,
     usedWhen: 'Mencari titik sudut keempat, luas, dan keliling bangun bersisi sejajar sumbu.',
     notation: 'L = p × l, K = 2 × (p + l)',
     example: 'Kebun A(−3, −1), B(5, −1), C(5, 3).',
@@ -78,7 +80,7 @@ export const MODEL_CARDS: ModelCard[] = [
     kind: 'right_triangle',
     code: 'MP-6',
     name: 'Segitiga Siku-siku',
-    icon: '◺',
+    icon: Triangle,
     usedWhen: 'Menghitung luas segitiga siku-siku yang sisi sikunya sejajar sumbu.',
     notation: 'L = ½ × alas × tinggi',
     example: 'Taman A(−2, 4), B(−2, −1), C(6, −1), siku di B.',
@@ -88,7 +90,7 @@ export const MODEL_CARDS: ModelCard[] = [
     kind: 'point_pattern',
     code: 'MP-8',
     name: 'Pola Titik',
-    icon: '✨',
+    icon: Sparkles,
     usedWhen: 'Benda dipasang berulang dengan geseran tetap; mencari benda ke-n.',
     notation: 'P_n = (x₁ + (n − 1)a, y₁ + (n − 1)b)',
     example: 'Lampu taman: mulai (−6, −1), tiap lampu 3 ke kanan dan 1 ke atas.',
@@ -99,7 +101,7 @@ export const MODEL_CARDS: ModelCard[] = [
 export const SCALE_CARD = {
   code: 'MP-7',
   name: 'Skala',
-  icon: '🗺️',
+  icon: MapIcon,
   usedWhen: 'Mengubah satuan pada denah menjadi ukuran sebenarnya. Bisa ditambahkan ke model lain.',
   notation: 'Jarak sebenarnya = n × s; Luas sebenarnya = n × s × s',
   example: '1 satuan = 100 m, jadi 8 satuan = 800 m.',

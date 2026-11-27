@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
+import { ArrowRight, ChevronRight, Target, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ErrorBox, Spinner, Stars } from '../../components/ui/Basics';
-import { IconLock } from '../../components/ui/Icons';
+import { Icon, IconLock } from '../../components/ui/Icons';
 import Screen from '../../components/ui/Screen';
 import { api, errorMessage } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
@@ -16,62 +17,90 @@ export default function HomePage() {
     queryFn: () => api.get<ModuleSummary[]>('/modules'),
   });
   const done = data?.filter((m) => m.progress.status === 'completed').length ?? 0;
+  const total = data?.length ?? 0;
 
   return (
     <Screen
-      title={`Hai, ${user?.display_name.split(' ')[0] ?? ''} 👋`}
+      title={`Hai, ${user?.display_name.split(' ')[0] ?? ''}`}
       subtitle={user?.class ? `Kelas ${user.class.name} · ${user.class.teacher_name}` : 'Belum bergabung ke kelas'}
       nav={<BottomNav />}
     >
       {!user?.class && (
-        <Link to="/gabung-kelas" className="mb-4 block rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-800">
-          Punya kode kelas dari guru? <strong>Gabung sekarang →</strong>
+        <Link to="/gabung-kelas" className="glass mb-3 flex items-center gap-3 rounded-2xl px-4 py-3 text-sm text-ink transition hover:-translate-y-0.5">
+          <span className="glass-soft flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-brand-700">
+            <Icon as={Users} size={18} />
+          </span>
+          <span className="flex-1">
+            Punya kode kelas dari guru? <strong className="font-semibold text-brand-700">Gabung sekarang</strong>
+          </span>
+          <Icon as={ArrowRight} size={18} className="text-brand-500" />
         </Link>
       )}
-      <Link
-        to="/latihan"
-        className="mb-4 flex items-center gap-3 rounded-card bg-brand-600 p-4 text-white shadow-card transition hover:bg-brand-700"
-      >
-        <span className="text-3xl" aria-hidden>
-          🎯
+
+      <Link to="/latihan" className="glass mb-5 flex items-center gap-4 rounded-card p-4 transition hover:-translate-y-0.5">
+        <span className="glass-btn flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
+          <Icon as={Target} size={22} />
         </span>
         <span className="flex-1">
-          <span className="block font-semibold">Latihan Soal</span>
-          <span className="block text-sm text-white/80">Level Mudah, Sedang, dan Sulit · 36 soal</span>
+          <span className="block font-semibold text-ink">Latihan Soal</span>
+          <span className="block text-sm text-ink-muted">Level Mudah, Sedang, dan Sulit · 36 soal</span>
         </span>
-        <span className="rounded-xl bg-accent-500 px-3 py-2 text-sm font-semibold">Mulai</span>
+        <span className="glass-soft rounded-xl px-3 py-2 text-sm font-semibold text-brand-700">Mulai</span>
       </Link>
+
       {data && (
-        <p className="mb-4 text-sm text-ink-muted">
-          {done} dari {data.length} modul selesai
-        </p>
+        <div className="mb-4">
+          <div className="mb-2 flex items-baseline justify-between">
+            <h2 className="text-sm font-semibold text-ink">Modul belajar</h2>
+            <span className="text-xs text-ink-muted">
+              {done} dari {total} modul selesai
+            </span>
+          </div>
+          <div
+            className="h-1.5 overflow-hidden rounded-full bg-brand-100"
+            role="progressbar"
+            aria-valuenow={done}
+            aria-valuemin={0}
+            aria-valuemax={total}
+            aria-label="Progres penyelesaian modul"
+          >
+            <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${(done / Math.max(1, total)) * 100}%` }} />
+          </div>
+        </div>
       )}
       {isLoading && <Spinner />}
       {error && <ErrorBox message={errorMessage(error)} onRetry={() => void refetch()} />}
       <ul className="space-y-3">
         {data?.map((m) => {
           const locked = m.progress.status === 'locked';
-          const pct = m.progress.status === 'completed' ? 100 : m.progress.best_score;
+          const completed = m.progress.status === 'completed';
+          const pct = completed ? 100 : m.progress.best_score;
           const body = (
             <div
-              className={`rounded-card border-2 p-4 transition ${
-                locked ? 'border-slate-100 bg-slate-50 text-ink-soft' : 'border-brand-100 bg-white hover:border-brand-500'
+              className={`flex items-center gap-4 rounded-card p-4 transition ${
+                locked ? 'hairline bg-white/25 text-ink-soft' : 'glass hover:-translate-y-0.5'
               }`}
             >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold text-accent-500">{m.code}</p>
-                  <p className="text-[17px] font-semibold text-ink">{m.title}</p>
-                  <p className="text-sm text-ink-muted">{m.subtitle}</p>
+              <span
+                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-sm font-semibold ${
+                  locked ? 'bg-white/40 text-ink-soft' : completed ? 'glass-btn' : 'glass-soft text-brand-700'
+                }`}
+              >
+                {m.code}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-2">
+                  <p className={`font-semibold leading-snug ${locked ? 'text-ink-soft' : 'text-ink'}`}>{m.title}</p>
+                  {locked ? <IconLock className="mt-0.5 shrink-0" aria-label="Terkunci" /> : <Stars count={m.progress.stars} size="text-sm" />}
                 </div>
-                {locked ? <IconLock className="mt-1 shrink-0" aria-label="Terkunci" /> : <Stars count={m.progress.stars} />}
+                <p className="truncate text-sm text-ink-muted">{locked ? 'Selesaikan modul sebelumnya untuk membuka.' : m.subtitle}</p>
+                {!locked && (
+                  <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-brand-100">
+                    <div className="h-full rounded-full bg-brand-400" style={{ width: `${pct}%` }} />
+                  </div>
+                )}
               </div>
-              {!locked && (
-                <div className="mt-3 h-2 overflow-hidden rounded-full bg-brand-50">
-                  <div className="h-full rounded-full bg-teal-400" style={{ width: `${pct}%` }} />
-                </div>
-              )}
-              {locked && <p className="mt-2 text-xs">Selesaikan modul sebelumnya untuk membuka.</p>}
+              {!locked && <Icon as={ChevronRight} size={18} className="shrink-0 text-brand-300" />}
             </div>
           );
           return <li key={m.code}>{locked ? body : <Link to={`/modul/${m.code}`}>{body}</Link>}</li>;

@@ -1,3 +1,5 @@
+import { MapPin, Minus } from 'lucide-react';
+import { Icon } from '../../components/ui/Icons';
 import { useState } from 'react';
 import Screen from '../../components/ui/Screen';
 import BottomNav from '../../app/BottomNav';
@@ -14,13 +16,13 @@ export default function ExplorePage() {
 
   return (
     <Screen title="Eksplor" subtitle="Geser titik dan amati apa yang berubah." nav={<BottomNav />}>
-      <div className="mb-3 grid grid-cols-2 gap-2 rounded-2xl bg-brand-50 p-1">
+      <div className="glass mb-3 grid grid-cols-2 gap-1 rounded-2xl p-1">
         {(
           [
-            ['point', '📍 Titik'],
-            ['line', '➖ Garis'],
+            ['point', 'Titik', MapPin],
+            ['line', 'Garis', Minus],
           ] as const
-        ).map(([m, l]) => (
+        ).map(([m, l, ic]) => (
           <button
             key={m}
             type="button"
@@ -28,8 +30,9 @@ export default function ExplorePage() {
               setMode(m);
               setPts(m === 'point' ? [[3, 2]] : [[-2, 1], [3, 1]]);
             }}
-            className={`min-h-[44px] rounded-xl text-sm font-semibold ${mode === m ? 'bg-white text-brand-700 shadow' : 'text-brand-600'}`}
+            className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl text-sm font-semibold transition ${mode === m ? 'bg-white text-brand-700 shadow-soft' : 'text-ink-muted hover:text-brand-700'}`}
           >
+            <Icon as={ic} size={16} />
             {l}
           </button>
         ))}
@@ -52,7 +55,7 @@ export default function ExplorePage() {
 
 function Info({ k, v }: { k: string; v: string }) {
   return (
-    <div className="rounded-2xl bg-slate-50 p-3">
+    <div className="rounded-2xl bg-brand-50/60 p-3">
       <dt className="text-xs text-ink-muted">{k}</dt>
       <dd className="text-lg font-semibold text-brand-800">{v}</dd>
     </div>

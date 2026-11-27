@@ -1,3 +1,5 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Icon } from '../../components/ui/Icons';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -143,17 +145,18 @@ function SegmentView({ seg, isLast, onNext, onPrev }: { seg: Segment; isLast: bo
                 type="button"
                 disabled={step === 0}
                 onClick={() => setStep((s) => s - 1)}
-                className="min-h-[44px] flex-1 rounded-xl bg-white font-semibold text-brand-700 disabled:opacity-40"
+                aria-label="Langkah sebelumnya"
+                className="flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-white font-semibold text-brand-700 disabled:opacity-40"
               >
-                ◀
+                <Icon as={ChevronLeft} size={20} />
               </button>
               <button
                 type="button"
                 disabled={step === worked.length - 1}
                 onClick={() => setStep((s) => s + 1)}
-                className="min-h-[44px] flex-[3] rounded-xl bg-brand-600 font-semibold text-white disabled:opacity-40"
+                className="inline-flex min-h-[44px] flex-[3] items-center justify-center gap-1 glass-btn rounded-xl font-semibold disabled:opacity-40"
               >
-                Langkah berikutnya ▶
+                Langkah berikutnya <Icon as={ChevronRight} size={18} />
               </button>
             </div>
           </div>

@@ -1,3 +1,5 @@
+import { Play, X } from 'lucide-react';
+import { Icon } from '../../components/ui/Icons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import BottomNav from '../../app/BottomNav';
@@ -64,17 +66,17 @@ export default function FreeModelerPage() {
   if (model) {
     const card = cardOf(model.kind);
     return (
-      <Screen back={false} title={`${card?.icon ?? ''} ${card?.name ?? 'Model'}`} subtitle="Isi data dari soal ceritamu." nav={<BottomNav />}>
+      <Screen back={false} title={card?.name ?? 'Model'} subtitle="Isi data dari soal ceritamu." nav={<BottomNav />}>
         <button type="button" onClick={() => setModel(null)} className="mb-4 text-sm font-semibold text-brand-600">
           ← Pilih model lain
         </button>
         <ModelBuilder model={model} onChange={(m) => { setModel(m); setOut(null); }} />
-        <p className="mt-4 rounded-2xl bg-slate-50 p-3 text-sm">
+        <p className="mt-4 rounded-2xl bg-brand-50/60 p-3 text-sm">
           <span className="text-ink-muted">Model: </span>
           <strong className="text-brand-700">{describeModel(cleanModel(model))}</strong>
         </p>
         <Button className="mt-4 w-full" onClick={run}>
-          ▶ Jalankan Model
+          <Icon as={Play} size={18} /> Jalankan Model
         </Button>
         {err && <div className="mt-3"><ErrorBox message={err} /></div>}
         {out && (
@@ -110,9 +112,11 @@ export default function FreeModelerPage() {
       <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-ink-soft">Kartu Model</h2>
       <ul className="space-y-3">
         {MODEL_CARDS.map((c) => (
-          <li key={c.kind} className="rounded-card border-2 border-brand-100 p-4">
+          <li key={c.kind} className="glass rounded-card p-4">
             <div className="flex items-start gap-3">
-              <span className="text-2xl">{c.icon}</span>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-brand-700">
+                <Icon as={c.icon} size={20} />
+              </span>
               <div className="flex-1">
                 <p className="text-xs font-semibold text-accent-500">{c.code}</p>
                 <p className="font-semibold">{c.name}</p>
@@ -126,10 +130,10 @@ export default function FreeModelerPage() {
             </Button>
           </li>
         ))}
-        <li className="rounded-card border-2 border-dashed border-brand-100 p-4">
+        <li className="rounded-card border border-dashed border-brand-300 bg-white/40 p-4">
           <p className="text-xs font-semibold text-accent-500">{SCALE_CARD.code}</p>
-          <p className="font-semibold">
-            {SCALE_CARD.icon} {SCALE_CARD.name}
+          <p className="flex items-center gap-2 font-semibold">
+            <Icon as={SCALE_CARD.icon} size={18} className="text-brand-600" /> {SCALE_CARD.name}
           </p>
           <p className="mt-1 text-sm text-ink-muted">{SCALE_CARD.usedWhen}</p>
           <p className="mt-2 rounded-xl bg-brand-50 px-3 py-2 text-sm font-medium text-brand-800">{SCALE_CARD.notation}</p>
@@ -141,13 +145,13 @@ export default function FreeModelerPage() {
           <h2 className="mb-2 mt-6 text-sm font-semibold uppercase tracking-wider text-ink-soft">Model tersimpan</h2>
           <ul className="space-y-2">
             {saved.data.map((s) => (
-              <li key={s.id} className="flex items-center justify-between gap-2 rounded-2xl bg-slate-50 p-3">
+              <li key={s.id} className="flex items-center justify-between gap-2 rounded-2xl bg-brand-50/60 p-3">
                 <button type="button" className="flex-1 text-left" onClick={() => pick(s.model)}>
                   <span className="block font-medium">{s.title}</span>
                   <span className="block text-xs text-ink-muted">{summarizeResult(s.result)[0]}</span>
                 </button>
-                <button type="button" aria-label={`Hapus ${s.title}`} onClick={() => void remove(s.id)} className="h-11 w-11 rounded-xl text-bad-700">
-                  ✕
+                <button type="button" aria-label={`Hapus ${s.title}`} onClick={() => void remove(s.id)} className="flex h-11 w-11 items-center justify-center rounded-xl text-bad-700 hover:bg-bad-50">
+                  <Icon as={X} size={18} />
                 </button>
               </li>
             ))}

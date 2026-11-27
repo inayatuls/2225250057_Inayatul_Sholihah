@@ -1,3 +1,5 @@
+import { BookOpen, KeyRound, Lightbulb } from 'lucide-react';
+import { Icon } from '../../components/ui/Icons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -28,7 +30,7 @@ export default function ProfilePage() {
 
   return (
     <Screen title={user?.display_name} subtitle={`@${user?.username ?? ''}`} nav={<BottomNav />}>
-      <Card className="border-2 border-brand-100 shadow-none">
+      <Card>
         <p className="text-sm text-ink-muted">Kelas</p>
         {user?.class ? (
           <p className="font-semibold">
@@ -41,21 +43,21 @@ export default function ProfilePage() {
         )}
       </Card>
 
-      <Card className="mt-4 border-2 border-brand-100 shadow-none">
+      <Card className="mt-4">
         <p className="mb-1 font-semibold">Profil Literasi Matematika</p>
         <p className="mb-4 text-xs text-ink-muted">Dihitung dari langkah-langkah di Lab Pemodelan dan soal denah.</p>
         {lit.isLoading && <Spinner />}
         {lit.data && <LiteracyBars processes={lit.data.processes} />}
-        {lit.data?.suggestion && <p className="mt-4 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">💡 {lit.data.suggestion}</p>}
+        {lit.data?.suggestion && <p className="mt-4 flex gap-2 rounded-2xl bg-amber-50/80 p-3 text-sm text-amber-900"><Icon as={Lightbulb} size={16} className="mt-0.5 shrink-0" /> {lit.data.suggestion}</p>}
       </Card>
 
       <div className="mt-6 space-y-2">
         <Button variant="ghost" className="w-full" onClick={() => setTutorial(true)}>
-          📘 Lihat tutorial lagi
+          <Icon as={BookOpen} size={18} /> Lihat tutorial lagi
         </Button>
         <InstallApp />
         <Button variant="ghost" className="w-full" onClick={() => navigate('/ganti-sandi')}>
-          🔑 Ganti kata sandi
+          <Icon as={KeyRound} size={18} /> Ganti kata sandi
         </Button>
         <Button variant="danger" className="w-full" onClick={logout}>
           Keluar

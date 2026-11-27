@@ -32,14 +32,14 @@ export default function ModuleIntroPage() {
           <ul className="mt-2 space-y-5">
             <Stat icon={<IconList />} value={`${data.question_count}`} label="Soal latihan" />
             <Stat icon={<IconClock />} value={`± ${data.minutes} menit`} label="Tanpa batas waktu" />
-            <Stat icon={<IconMedal />} value="85%" label="Untuk tiga bintang ★★★" />
+            <Stat icon={<IconMedal />} value="85%" label="Untuk tiga bintang" />
           </ul>
           {data.progress && data.progress.status !== 'not_started' && (
             <p className="mt-5 rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-800">
               Skor terbaikmu: <strong>{data.progress.best_score}</strong> <Stars count={data.progress.stars} />
             </p>
           )}
-          <div className="-mx-5 my-6 h-2 bg-slate-100" />
+          <div className="-mx-5 my-6 h-2 bg-brand-100" />
           <h2 className="text-lg font-semibold">Sebelum mulai</h2>
           <ul className="mt-3 list-disc space-y-3 pl-5 text-[15px] text-ink-muted">
             <li>Pelajari materinya dulu. Setiap layar hanya berisi satu langkah kecil.</li>

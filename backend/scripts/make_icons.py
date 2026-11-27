@@ -9,9 +9,9 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[2] / "frontend" / "public" / "icons"
 
-BRAND = (0x43, 0x51, 0xA8)
+BRAND = (0x5B, 0x45, 0xC2)
 WHITE = (255, 255, 255)
-PINK = (0xF5, 0x67, 0x8D)
+PINK = (0xC9, 0xBC, 0xF7)
 
 
 def png(size: int, pixels: list[list[tuple[int, int, int]]]) -> bytes:

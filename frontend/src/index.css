@@ -5,14 +5,148 @@
 :root {
   color-scheme: light;
   -webkit-tap-highlight-color: transparent;
+
+  /* Token kaca lavender — satu tempat untuk menyetel seluruh efek */
+  --glass-blur: 28px;
+  --glass-edge: rgba(255, 255, 255, 0.6);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.18);
+  --glass-float: 0 18px 44px -22px rgba(76, 52, 170, 0.42), 0 2px 8px -4px rgba(76, 52, 170, 0.12);
 }
 
 html,
 body {
-  background: #f2e4ea;
-  font-family: Poppins, system-ui, sans-serif;
-  color: #1e2340;
+  min-height: 100%;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: #251e3e;
   -webkit-font-smoothing: antialiased;
+  background-color: #f3effd;
+  /*
+   * Cahaya ambien lembut (lavender, ungu, sedikit merah muda) di atas gradasi dasar.
+   * Inilah yang terlihat samar & buram dari balik kartu kaca — bukan ornamen.
+   */
+  background-image:
+    radial-gradient(42rem 32rem at 8% 6%, rgba(167, 139, 250, 0.38), transparent 62%),
+    radial-gradient(36rem 30rem at 96% 22%, rgba(196, 181, 253, 0.45), transparent 60%),
+    radial-gradient(40rem 34rem at 78% 96%, rgba(232, 180, 248, 0.32), transparent 62%),
+    radial-gradient(30rem 26rem at 10% 82%, rgba(129, 140, 248, 0.22), transparent 60%),
+    linear-gradient(165deg, #f8f6ff 0%, #efe9fd 48%, #f6f1fb 100%);
+  background-attachment: fixed;
+}
+
+@layer components {
+  /*
+   * Kaca lavender: transparan, blur kuat, highlight putih di tepi,
+   * refleksi cahaya diagonal (::before), dan bayangan mengambang.
+   * isolation: isolate → refleksi berada di atas latar kaca, di bawah konten.
+   */
+  .glass,
+  .glass-strong,
+  .glass-dark,
+  .glass-btn {
+    position: relative;
+    isolation: isolate;
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  }
+  .glass::before,
+  .glass-strong::before,
+  .glass-dark::before,
+  .glass-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    /* Kilau lembut dari pojok kiri atas yang memudar ke tengah */
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 32%, rgba(255, 255, 255, 0) 55%);
+  }
+
+  /* Panel mengambang standar */
+  .glass {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.46), rgba(245, 240, 255, 0.2));
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-highlight), var(--glass-float);
+  }
+
+  /* Panel konten (soal, modal): lebih pekat agar teks tetap mudah dibaca */
+  .glass-strong {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.74), rgba(248, 245, 255, 0.52));
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow: var(--glass-highlight), 0 24px 56px -26px rgba(45, 33, 99, 0.5), 0 2px 10px -6px rgba(45, 33, 99, 0.18);
+  }
+
+  /* Kaca ungu di atas latar deep purple (layar soal & hasil) */
+  .glass-dark {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05));
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 12px 32px -20px rgba(15, 8, 45, 0.6);
+  }
+  .glass-dark::before {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 45%);
+  }
+
+  /* Tombol utama: kaca ungu */
+  .glass-btn {
+    color: #fff;
+    background: linear-gradient(160deg, rgba(127, 104, 220, 0.92), rgba(84, 64, 174, 0.94));
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 28px -14px rgba(76, 52, 170, 0.7);
+    transition:
+      background 0.2s,
+      box-shadow 0.2s,
+      transform 0.1s;
+  }
+  .glass-btn::before {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 52%);
+  }
+  .glass-btn:hover:not(:disabled) {
+    background: linear-gradient(160deg, rgba(139, 117, 228, 0.95), rgba(91, 69, 194, 0.96));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 16px 32px -14px rgba(76, 52, 170, 0.75);
+  }
+  .glass-btn:disabled {
+    background: linear-gradient(160deg, rgba(191, 175, 242, 0.85), rgba(160, 140, 234, 0.85));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+
+  /* Tombol sekunder & isian: kaca bening */
+  .glass-soft {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.32));
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 18px -12px rgba(76, 52, 170, 0.35);
+  }
+
+  /* Latar layar soal & hasil: deep purple dengan cahaya ambien lembut */
+  .surface-purple {
+    background-color: #3f2f87;
+    background-image:
+      radial-gradient(28rem 22rem at 100% 0%, rgba(167, 139, 250, 0.45), transparent 60%),
+      radial-gradient(26rem 22rem at 0% 70%, rgba(232, 180, 248, 0.22), transparent 62%),
+      linear-gradient(180deg, #3f2f87 0%, #5440ae 100%);
+  }
+
+  /* Garis tipis lavender untuk kartu biasa */
+  .hairline {
+    border: 1px solid rgba(127, 104, 220, 0.16);
+  }
+}
+
+/* Peramban tanpa backdrop-filter: pakai latar lebih pekat agar tetap terbaca */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: rgba(255, 255, 255, 0.9);
+  }
+  .glass-strong {
+    background: #fff;
+  }
+  .glass-dark {
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .glass-soft {
+    background: rgba(255, 255, 255, 0.92);
+  }
 }
 
 button,
@@ -23,7 +157,7 @@ select {
 }
 
 :focus-visible {
-  outline: 3px solid #f5678d;
+  outline: 2px solid #7f68dc;
   outline-offset: 2px;
 }
 

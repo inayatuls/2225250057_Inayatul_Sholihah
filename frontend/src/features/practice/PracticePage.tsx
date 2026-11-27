@@ -1,3 +1,5 @@
+import { Check, ListChecks, X } from 'lucide-react';
+import { Icon } from '../../components/ui/Icons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -104,9 +106,9 @@ export default function PracticePage({ mode = 'module' }: { mode?: 'module' | 'l
             </div>
             {isLevel && (
               <div className="mb-5 flex flex-wrap gap-2 text-sm" aria-live="polite">
-                <span className="rounded-full bg-white/15 px-3 py-1">📝 {items.length}/{total} dijawab</span>
-                <span className="rounded-full bg-ok-500/90 px-3 py-1">✓ {correct} benar</span>
-                <span className="rounded-full bg-bad-500/90 px-3 py-1">✗ {items.length - correct} salah</span>
+                <span className="glass-dark inline-flex items-center gap-1.5 rounded-full px-3 py-1"><Icon as={ListChecks} size={14} /> {items.length}/{total} dijawab</span>
+                <span className="glass-dark inline-flex items-center gap-1.5 rounded-full px-3 py-1"><Icon as={Check} size={14} className="text-emerald-300" /> {correct} benar</span>
+                <span className="glass-dark inline-flex items-center gap-1.5 rounded-full px-3 py-1"><Icon as={X} size={14} className="text-rose-300" /> {items.length - correct} salah</span>
               </div>
             )}
             {!isLevel && <div className="mb-2" />}

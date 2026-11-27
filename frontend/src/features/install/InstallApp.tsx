@@ -1,3 +1,5 @@
+import { Download } from 'lucide-react';
+import { Icon } from '../../components/ui/Icons';
 import { useEffect, useState } from 'react';
 import { Button, Modal } from '../../components/ui/Basics';
 
@@ -57,7 +59,7 @@ export default function InstallApp({ compact }: { compact?: boolean }) {
   return (
     <>
       <Button variant="ghost" onClick={install} className={compact ? 'w-full text-sm' : 'w-full'}>
-        📲 Pasang Aplikasi di Perangkat Ini
+        <Icon as={Download} size={18} /> Pasang Aplikasi di Perangkat Ini
       </Button>
       <Modal open={help} onClose={() => setHelp(false)}>
         <p className="text-lg font-semibold">Cara memasang Kartesia</p>

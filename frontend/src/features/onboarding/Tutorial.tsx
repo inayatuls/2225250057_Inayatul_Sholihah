@@ -1,3 +1,5 @@
+import { BookOpen, Lightbulb, Pointer, Puzzle, Sparkles } from 'lucide-react';
+import { Icon } from '../../components/ui/Icons';
 import { useState } from 'react';
 import { Button, Modal } from '../../components/ui/Basics';
 import { api } from '../../lib/api';
@@ -7,11 +9,11 @@ import type { XY } from '../../lib/math/models/types';
 import CartesianCanvas from '../canvas/CartesianCanvas';
 
 const STEPS = [
-  { icon: '👋', title: 'Selamat datang di Kartesia!', body: 'Di sini kamu belajar Koordinat Kartesius selangkah demi selangkah. Tidak perlu terburu-buru.' },
-  { icon: '📚', title: 'Pilih modul', body: 'Mulailah dari modul M1. Modul berikutnya terbuka setelah modul sebelumnya selesai.' },
-  { icon: '👆', title: 'Coba ketuk bidang', body: 'Ketuk bidang di bawah untuk menaruh titik. Seret titik atau pakai tombol panah untuk menggesernya.', canvas: true },
-  { icon: '💡', title: 'Petunjuk & pembahasan', body: 'Bingung? Ketuk "Petunjuk". Setelah 3 kali mencoba, pembahasan akan muncul.' },
-  { icon: '🧩', title: 'Soal cerita jadi mudah', body: 'Soal cerita dikerjakan dalam 5 langkah: Pahami, Rumuskan, Selesaikan, Tafsirkan, Periksa.' },
+  { icon: Sparkles, title: 'Selamat datang di Kartesia!', body: 'Di sini kamu belajar Koordinat Kartesius selangkah demi selangkah. Tidak perlu terburu-buru.' },
+  { icon: BookOpen, title: 'Pilih modul', body: 'Mulailah dari modul M1. Modul berikutnya terbuka setelah modul sebelumnya selesai.' },
+  { icon: Pointer, title: 'Coba ketuk bidang', body: 'Ketuk bidang di bawah untuk menaruh titik. Seret titik atau pakai tombol panah untuk menggesernya.', canvas: true },
+  { icon: Lightbulb, title: 'Petunjuk & pembahasan', body: 'Bingung? Ketuk "Petunjuk". Setelah 3 kali mencoba, pembahasan akan muncul.' },
+  { icon: Puzzle, title: 'Soal cerita jadi mudah', body: 'Soal cerita dikerjakan dalam 5 langkah: Pahami, Rumuskan, Selesaikan, Tafsirkan, Periksa.' },
 ];
 
 /** Tutorial awal interaktif (F-01, W-4). Dapat dibuka lagi dari menu Saya. */
@@ -37,7 +39,9 @@ export default function Tutorial({ forceOpen, onClose }: { forceOpen?: boolean; 
 
   return (
     <Modal open={open}>
-      <p className="text-4xl">{s.icon}</p>
+      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-100 text-brand-700">
+        <Icon as={s.icon} size={24} />
+      </span>
       <p className="mt-2 text-xl font-semibold">{s.title}</p>
       <p className="mt-2 text-[15px] text-ink-muted">{s.body}</p>
       {s.canvas && (
@@ -48,7 +52,7 @@ export default function Tutorial({ forceOpen, onClose }: { forceOpen?: boolean; 
       )}
       <div className="mt-4 flex items-center justify-center gap-1" aria-hidden>
         {STEPS.map((_, j) => (
-          <span key={j} className={`h-2 rounded-full ${j === i ? 'w-6 bg-accent-500' : 'w-2 bg-slate-200'}`} />
+          <span key={j} className={`h-1.5 rounded-full transition-all ${j === i ? 'w-6 bg-brand-600' : 'w-1.5 bg-brand-200'}`} />
         ))}
       </div>
       <div className="mt-5 flex gap-2">

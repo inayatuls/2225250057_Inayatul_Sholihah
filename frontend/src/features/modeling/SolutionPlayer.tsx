@@ -1,3 +1,5 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Icon } from '../../components/ui/Icons';
 import { useMemo, useState } from 'react';
 import type { SolutionStep, XY } from '../../lib/math/models/types';
 import type { Display } from '../../lib/types';
@@ -70,17 +72,17 @@ export default function SolutionPlayer({ steps, title = 'Penyelesaian langkah de
           type="button"
           onClick={() => setI((v) => Math.max(0, v - 1))}
           disabled={i === 0}
-          className="min-h-[44px] flex-1 rounded-xl bg-white font-semibold text-brand-700 disabled:opacity-40"
+          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-xl bg-white font-semibold text-brand-700 disabled:opacity-40"
         >
-          ◀ Sebelumnya
+          <Icon as={ChevronLeft} size={18} /> Sebelumnya
         </button>
         <button
           type="button"
           onClick={() => setI((v) => Math.min(steps.length - 1, v + 1))}
           disabled={i === steps.length - 1}
-          className="min-h-[44px] flex-1 rounded-xl bg-brand-600 font-semibold text-white disabled:opacity-40"
+          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 glass-btn rounded-xl font-semibold disabled:opacity-40"
         >
-          Berikutnya ▶
+          Berikutnya <Icon as={ChevronRight} size={18} />
         </button>
       </div>
     </div>

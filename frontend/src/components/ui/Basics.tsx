@@ -1,30 +1,31 @@
 import type { ReactNode } from 'react';
+import { Star } from 'lucide-react';
 import { IconCheck, IconCross } from './Icons';
 
-/** Progress bar teal (gaya referensi), menampilkan kemajuan soal — bukan pengatur waktu. */
+/** Progress bar lavender, menampilkan kemajuan soal — bukan pengatur waktu. */
 export function ProgressBar({ value, label, tone = 'brand' }: { value: number; label?: string; tone?: 'brand' | 'light' }) {
   const pct = Math.max(0, Math.min(100, value));
   return (
     <div
-      className={`relative h-9 w-full overflow-hidden rounded-full ${tone === 'brand' ? 'bg-brand-800/60' : 'bg-brand-50'}`}
+      className={`relative h-9 w-full overflow-hidden rounded-full ${tone === 'brand' ? 'glass-dark' : 'bg-brand-100'}`}
       role="progressbar"
       aria-valuenow={Math.round(pct)}
       aria-valuemin={0}
       aria-valuemax={100}
     >
-      <div className="h-full rounded-full bg-teal-400 transition-all duration-300" style={{ width: `${Math.max(pct, 12)}%` }} />
+      <div className="h-full rounded-full bg-brand-200 transition-all duration-300" style={{ width: `${Math.max(pct, 12)}%` }} />
       {label && <span className="absolute inset-y-0 left-4 flex items-center text-sm font-medium text-brand-800">{label}</span>}
     </div>
   );
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-card bg-white p-5 text-ink shadow-card ${className}`}>{children}</div>;
+  return <div className={`glass-strong rounded-card p-5 text-ink ${className}`}>{children}</div>;
 }
 
 type OptionState = 'idle' | 'selected' | 'correct' | 'wrong';
 
-/** Pilihan jawaban bergaya referensi: abu (biasa), hijau ✓ (benar), pink ✗ (salah). */
+/** Pilihan jawaban: netral (biasa), lavender (dipilih), hijau (benar), merah muda (salah). */
 export function OptionButton({
   label,
   state = 'idle',
@@ -37,8 +38,8 @@ export function OptionButton({
   disabled?: boolean;
 }) {
   const styles: Record<OptionState, string> = {
-    idle: 'border-slate-200 bg-white text-ink-muted',
-    selected: 'border-brand-500 bg-brand-50 text-brand-800',
+    idle: 'glass-soft text-ink hover:border-brand-300',
+    selected: 'glass-soft !border-brand-500 !bg-brand-100/70 text-brand-800',
     correct: 'border-ok-500 bg-ok-50 text-ok-700',
     wrong: 'border-bad-500 bg-bad-50 text-bad-700',
   };
@@ -48,7 +49,7 @@ export function OptionButton({
       onClick={onClick}
       disabled={disabled}
       aria-pressed={state === 'selected'}
-      className={`flex w-full items-center justify-between gap-3 rounded-2xl border-2 px-4 py-4 text-left text-[15px] transition ${styles[state]} disabled:cursor-default`}
+      className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-4 text-left text-[15px] transition ${styles[state]} disabled:cursor-default`}
     >
       <span>{label}</span>
       <span className="shrink-0">
@@ -57,7 +58,9 @@ export function OptionButton({
         ) : state === 'wrong' ? (
           <IconCross className="text-bad-500" />
         ) : (
-          <span className={`block h-5 w-5 rounded-full border-2 ${state === 'selected' ? 'border-brand-500 bg-brand-500' : 'border-slate-300'}`} />
+          <span
+            className={`block h-5 w-5 rounded-full border-2 ${state === 'selected' ? 'border-brand-500 bg-brand-500 shadow-[inset_0_0_0_3px_#fff]' : 'border-brand-200'}`}
+          />
         )}
       </span>
     </button>
@@ -69,7 +72,7 @@ export function Feedback({ ok, children }: { ok: boolean | 'partial'; children: 
   return (
     <div
       role="status"
-      className={`mt-4 flex gap-3 rounded-2xl border-2 p-4 text-[15px] ${
+      className={`mt-4 flex gap-3 rounded-2xl border p-4 text-[15px] ${
         good ? 'border-ok-500 bg-ok-50 text-ok-700' : 'border-bad-500 bg-bad-50 text-bad-700'
       }`}
     >
@@ -79,13 +82,19 @@ export function Feedback({ ok, children }: { ok: boolean | 'partial'; children: 
   );
 }
 
+const STAR_SIZE: Record<string, number> = { 'text-sm': 14, 'text-base': 16, 'text-3xl': 30 };
+
 export function Stars({ count, size = 'text-base' }: { count: number; size?: string }) {
   return (
-    <span className={`${size} tracking-tight`} aria-label={`${count} dari 3 bintang`}>
+    <span className="inline-flex items-center gap-0.5" role="img" aria-label={`${count} dari 3 bintang`}>
       {[0, 1, 2].map((i) => (
-        <span key={i} className={i < count ? 'text-amber-400' : 'text-slate-300'}>
-          ★
-        </span>
+        <Star
+          key={i}
+          size={STAR_SIZE[size] ?? 16}
+          strokeWidth={1.75}
+          aria-hidden
+          className={i < count ? 'fill-amber-400 text-amber-400' : 'text-brand-200'}
+        />
       ))}
     </span>
   );
@@ -94,7 +103,7 @@ export function Stars({ count, size = 'text-base' }: { count: number; size?: str
 export function Spinner({ label = 'Memuat…' }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-16 text-ink-muted" role="status">
-      <span className="h-9 w-9 animate-spin rounded-full border-4 border-brand-100 border-t-brand-600" />
+      <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-brand-100 border-t-brand-500" />
       <span className="text-sm">{label}</span>
     </div>
   );
@@ -102,7 +111,7 @@ export function Spinner({ label = 'Memuat…' }: { label?: string }) {
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div className="rounded-2xl bg-bad-50 p-4 text-sm text-bad-700" role="alert">
+    <div className="rounded-2xl border border-bad-500/20 bg-bad-50 p-4 text-sm text-bad-700" role="alert">
       <p>{message}</p>
       {onRetry && (
         <button type="button" onClick={onRetry} className="mt-2 font-semibold underline">
@@ -140,7 +149,7 @@ export function Highlighted({ text, highlights = [] }: { text: string; highlight
     <>
       {parts.map((p, i) =>
         highlights.includes(p) ? (
-          <mark key={i} className="rounded bg-hl px-1 text-ink">
+          <mark key={i} className="rounded-md bg-hl px-1 text-ink">
             {p}
           </mark>
         ) : (
@@ -170,7 +179,7 @@ export function Field({
 }
 
 export const inputClass =
-  'w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-base text-ink outline-none focus:border-brand-500';
+  'w-full rounded-2xl border border-white/70 bg-white/50 px-4 py-3 text-base text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_4px_14px_-10px_rgba(76,52,170,0.4)] outline-none backdrop-blur-md transition placeholder:text-ink-soft focus:border-brand-300 focus:bg-white/75 focus:ring-4 focus:ring-brand-200/50';
 
 export function Button({
   children,
@@ -188,17 +197,17 @@ export function Button({
   className?: string;
 }) {
   const v = {
-    primary: 'bg-accent-500 text-white hover:bg-accent-600',
-    secondary: 'bg-brand-600 text-white hover:bg-brand-700',
-    ghost: 'bg-brand-50 text-brand-700 hover:bg-brand-100',
-    danger: 'bg-bad-50 text-bad-700 hover:bg-bad-500 hover:text-white',
+    primary: 'glass-btn',
+    secondary: 'glass-btn',
+    ghost: 'glass-soft text-brand-700 hover:bg-white/70',
+    danger: 'border border-bad-500/20 bg-bad-50 text-bad-700 hover:bg-bad-500 hover:text-white',
   }[variant];
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`min-h-[48px] rounded-2xl px-5 py-3 font-semibold transition disabled:opacity-50 ${v} ${className}`}
+      className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl px-5 py-3 font-semibold transition active:scale-[0.99] disabled:opacity-50 ${v} ${className}`}
     >
       {children}
     </button>
@@ -208,11 +217,15 @@ export function Button({
 export function Modal({ open, children, onClose }: { open: boolean; children: ReactNode; onClose?: () => void }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 p-4 sm:items-center" onClick={onClose} role="presentation">
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-brand-900/25 p-4 sm:items-center"
+      onClick={onClose}
+      role="presentation"
+    >
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-[420px] rounded-card bg-white p-6 text-ink shadow-card"
+        className="glass-strong w-full max-w-[420px] rounded-card p-6 text-ink"
         onClick={(e) => e.stopPropagation()}
       >
         {children}
