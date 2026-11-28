@@ -1,11 +1,11 @@
 import { NavLink } from 'react-router-dom';
-import { IconCompass, IconHome, IconList, IconPuzzle, IconUser } from '../components/ui/Icons';
+import { IconCompass, IconHome, IconList, IconSyna, IconUser } from '../components/ui/Icons';
 
 const ITEMS = [
   { to: '/beranda', label: 'Beranda', Icon: IconHome },
   { to: '/latihan', label: 'Latihan', Icon: IconList },
   { to: '/eksplor', label: 'Eksplor', Icon: IconCompass },
-  { to: '/pemodel', label: 'Pemodel', Icon: IconPuzzle },
+  { to: '/syna', label: 'Syna', Icon: IconSyna },
   { to: '/saya', label: 'Saya', Icon: IconUser },
 ];
 
@@ -28,7 +28,9 @@ export default function BottomNav() {
         >
           {({ isActive }) => (
             <>
-              <span className={`flex h-8 w-12 items-center justify-center rounded-full border transition ${isActive ? 'glass-soft !border-white/80' : 'border-transparent'}`}>
+              <span
+                className={`flex h-8 w-12 items-center justify-center rounded-full border transition ${isActive ? 'glass-soft !border-white/80' : 'border-transparent'}`}
+              >
                 <Icon size={20} />
               </span>
               {label}

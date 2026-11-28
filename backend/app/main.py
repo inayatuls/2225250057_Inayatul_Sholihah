@@ -7,7 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 
-from app.api.v1 import auth, classes, learning, me, modeling, teacher
+from app.api.v1 import assistant, auth, classes, learning, me, modeling, teacher
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -54,7 +54,16 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-for r in (auth.router, me.router, me.users_router, classes.router, learning.router, modeling.router, teacher.router):
+for r in (
+    auth.router,
+    me.router,
+    me.users_router,
+    classes.router,
+    learning.router,
+    modeling.router,
+    teacher.router,
+    assistant.router,
+):
     api.include_router(r)
 app.include_router(api)
 

@@ -21,3 +21,6 @@ frontend/dev-dist/
 # Sistem
 .DS_Store
 Thumbs.db
+
+# Rahasia backend (API key Groq, JWT secret) — jangan pernah di-commit
+backend/.env

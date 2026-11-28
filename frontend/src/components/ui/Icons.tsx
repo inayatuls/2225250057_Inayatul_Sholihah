@@ -4,6 +4,7 @@
  */
 import {
   Award,
+  BotMessageSquare,
   ChevronDown,
   ChevronLeft,
   CircleCheck,
@@ -25,7 +26,9 @@ export type { LucideIcon };
 const STROKE = 1.75;
 
 function make(Icon: LucideIcon, size = 24) {
-  const Wrapped = (p: LucideProps) => <Icon size={size} strokeWidth={STROKE} aria-hidden={p['aria-label'] ? undefined : true} {...p} />;
+  const Wrapped = (p: LucideProps) => (
+    <Icon size={size} strokeWidth={STROKE} aria-hidden={p['aria-label'] ? undefined : true} {...p} />
+  );
   Wrapped.displayName = `Icon(${Icon.displayName ?? 'Lucide'})`;
   return Wrapped;
 }
@@ -40,6 +43,7 @@ export const IconCross = make(CircleX);
 export const IconHome = make(House);
 export const IconCompass = make(Compass);
 export const IconPuzzle = make(Puzzle);
+export const IconSyna = make(BotMessageSquare);
 export const IconUser = make(UserRound);
 export const IconLock = make(Lock, 18);
 export const IconChevron = make(ChevronDown, 18);

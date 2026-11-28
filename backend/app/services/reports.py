@@ -100,6 +100,7 @@ async def overview(db: AsyncSession, cls: Classroom) -> dict[str, Any]:
             "join_code": cls.join_code,
             "sequential_unlock": cls.sequential_unlock,
             "survey_enabled": cls.survey_enabled,
+            "assistant_enabled": cls.assistant_enabled,
             "is_archived": cls.is_archived,
         },
         "student_count": n,

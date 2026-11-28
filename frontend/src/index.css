@@ -59,7 +59,12 @@ body {
     border-radius: inherit;
     pointer-events: none;
     /* Kilau lembut dari pojok kiri atas yang memudar ke tengah */
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 32%, rgba(255, 255, 255, 0) 55%);
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.55) 0%,
+      rgba(255, 255, 255, 0.12) 32%,
+      rgba(255, 255, 255, 0) 55%
+    );
   }
 
   /* Panel mengambang standar */
@@ -73,14 +78,19 @@ body {
   .glass-strong {
     background: linear-gradient(145deg, rgba(255, 255, 255, 0.74), rgba(248, 245, 255, 0.52));
     border: 1px solid rgba(255, 255, 255, 0.75);
-    box-shadow: var(--glass-highlight), 0 24px 56px -26px rgba(45, 33, 99, 0.5), 0 2px 10px -6px rgba(45, 33, 99, 0.18);
+    box-shadow:
+      var(--glass-highlight),
+      0 24px 56px -26px rgba(45, 33, 99, 0.5),
+      0 2px 10px -6px rgba(45, 33, 99, 0.18);
   }
 
   /* Kaca ungu di atas latar deep purple (layar soal & hasil) */
   .glass-dark {
     background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05));
     border: 1px solid rgba(255, 255, 255, 0.24);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 12px 32px -20px rgba(15, 8, 45, 0.6);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      0 12px 32px -20px rgba(15, 8, 45, 0.6);
   }
   .glass-dark::before {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 45%);
@@ -91,7 +101,9 @@ body {
     color: #fff;
     background: linear-gradient(160deg, rgba(127, 104, 220, 0.92), rgba(84, 64, 174, 0.94));
     border: 1px solid rgba(255, 255, 255, 0.35);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 28px -14px rgba(76, 52, 170, 0.7);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      0 12px 28px -14px rgba(76, 52, 170, 0.7);
     transition:
       background 0.2s,
       box-shadow 0.2s,
@@ -102,7 +114,9 @@ body {
   }
   .glass-btn:hover:not(:disabled) {
     background: linear-gradient(160deg, rgba(139, 117, 228, 0.95), rgba(91, 69, 194, 0.96));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 16px 32px -14px rgba(76, 52, 170, 0.75);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      0 16px 32px -14px rgba(76, 52, 170, 0.75);
   }
   .glass-btn:disabled {
     background: linear-gradient(160deg, rgba(191, 175, 242, 0.85), rgba(160, 140, 234, 0.85));
@@ -115,7 +129,9 @@ body {
     -webkit-backdrop-filter: blur(16px) saturate(160%);
     backdrop-filter: blur(16px) saturate(160%);
     border: 1px solid rgba(255, 255, 255, 0.7);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 18px -12px rgba(76, 52, 170, 0.35);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      0 6px 18px -12px rgba(76, 52, 170, 0.35);
   }
 
   /* Latar layar soal & hasil: deep purple dengan cahaya ambien lembut */
@@ -166,6 +182,88 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .av-anim .av-body,
   .av-anim .av-eyes {
+    animation: none !important;
+  }
+}
+
+/* Maskot Syna: mengapung, berkedip, antena berpendar, mulut bergerak saat bicara */
+@keyframes syna-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+@keyframes syna-talk {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1.1);
+  }
+}
+@keyframes syna-look {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(3px, -3px);
+  }
+}
+@keyframes syna-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+.syna-anim .syna-body {
+  animation: av-float 3.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.syna-anim .syna-eyes {
+  animation: av-blink 4.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.syna-anim.syna-thinking .syna-eyes {
+  animation: syna-look 1.6s ease-in-out infinite;
+}
+.syna-anim .syna-antenna {
+  animation: syna-glow 2.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.syna-anim .syna-mouth {
+  animation: syna-talk 0.32s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.syna-dots span {
+  display: inline-block;
+  animation: syna-dot 1.2s ease-in-out infinite;
+}
+.syna-dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.syna-dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .syna-anim *,
+  .syna-dots span {
     animation: none !important;
   }
 }

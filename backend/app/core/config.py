@@ -19,6 +19,11 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     login_rate_per_min: int = 5
     frontend_dist: Path = ROOT_DIR / "frontend" / "dist"
+    # Asisten tanya-jawab (Groq). Kunci HANYA di backend/.env — jangan pernah di kode/git.
+    groq_api_key: str = ""
+    groq_model: str = "openai/gpt-oss-120b"
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    assistant_rate_per_min: int = 12
 
     @property
     def cors_list(self) -> list[str]:

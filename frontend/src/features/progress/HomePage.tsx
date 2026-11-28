@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, ChevronRight, Target, Users } from 'lucide-react';
+import { ArrowRight, ChevronRight, Puzzle, Target, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ErrorBox, Spinner, Stars } from '../../components/ui/Basics';
 import { Icon, IconLock } from '../../components/ui/Icons';
@@ -34,7 +34,10 @@ export default function HomePage() {
       nav={<BottomNav />}
     >
       {!user?.class && (
-        <Link to="/gabung-kelas" className="glass mb-3 flex items-center gap-3 rounded-2xl px-4 py-3 text-sm text-ink transition hover:-translate-y-0.5">
+        <Link
+          to="/gabung-kelas"
+          className="glass mb-3 flex items-center gap-3 rounded-2xl px-4 py-3 text-sm text-ink transition hover:-translate-y-0.5"
+        >
           <span className="glass-soft flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-brand-700">
             <Icon as={Users} size={18} />
           </span>
@@ -45,7 +48,10 @@ export default function HomePage() {
         </Link>
       )}
 
-      <Link to="/latihan" className="glass mb-5 flex items-center gap-4 rounded-card p-4 transition hover:-translate-y-0.5">
+      <Link
+        to="/latihan"
+        className="glass mb-3 flex items-center gap-4 rounded-card p-4 transition hover:-translate-y-0.5"
+      >
         <span className="glass-btn flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
           <Icon as={Target} size={22} />
         </span>
@@ -55,6 +61,22 @@ export default function HomePage() {
         </span>
         <span className="glass-soft rounded-xl px-3 py-2 text-sm font-semibold text-brand-700">Mulai</span>
       </Link>
+
+      {/* Pemodel Bebas (sebelumnya di navigasi bawah, tempatnya kini dipakai Syna) */}
+      <Link
+        to="/pemodel"
+        className="glass flex items-center gap-3 rounded-2xl px-4 py-3 text-sm transition hover:-translate-y-0.5"
+      >
+        <span className="glass-soft flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-brand-700">
+          <Icon as={Puzzle} size={18} />
+        </span>
+        <span className="flex-1">
+          <span className="block font-semibold text-ink">Pemodel Bebas</span>
+          <span className="block text-xs text-ink-muted">Ubah soal ceritamu sendiri menjadi model matematika.</span>
+        </span>
+        <Icon as={ChevronRight} size={18} className="text-brand-300" />
+      </Link>
+      <div className="mb-5" />
 
       {data && (
         <div className="mb-4">
@@ -72,7 +94,10 @@ export default function HomePage() {
             aria-valuemax={total}
             aria-label="Progres penyelesaian modul"
           >
-            <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${(done / Math.max(1, total)) * 100}%` }} />
+            <div
+              className="h-full rounded-full bg-brand-500 transition-all"
+              style={{ width: `${(done / Math.max(1, total)) * 100}%` }}
+            />
           </div>
         </div>
       )}
@@ -99,9 +124,15 @@ export default function HomePage() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <p className={`font-semibold leading-snug ${locked ? 'text-ink-soft' : 'text-ink'}`}>{m.title}</p>
-                  {locked ? <IconLock className="mt-0.5 shrink-0" aria-label="Terkunci" /> : <Stars count={m.progress.stars} size="text-sm" />}
+                  {locked ? (
+                    <IconLock className="mt-0.5 shrink-0" aria-label="Terkunci" />
+                  ) : (
+                    <Stars count={m.progress.stars} size="text-sm" />
+                  )}
                 </div>
-                <p className="truncate text-sm text-ink-muted">{locked ? 'Selesaikan modul sebelumnya untuk membuka.' : m.subtitle}</p>
+                <p className="truncate text-sm text-ink-muted">
+                  {locked ? 'Selesaikan modul sebelumnya untuk membuka.' : m.subtitle}
+                </p>
                 {!locked && (
                   <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-brand-100">
                     <div className="h-full rounded-full bg-brand-400" style={{ width: `${pct}%` }} />

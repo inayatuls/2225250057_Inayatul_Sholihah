@@ -32,6 +32,8 @@ export interface Preferences {
   sfx_volume: number;
   muted: boolean;
   voice_greeting: boolean;
+  /** Suara Syna (sapaan & membacakan jawaban). */
+  syna_voice: boolean;
 }
 
 export interface AuthResponse {
@@ -271,6 +273,7 @@ export interface ClassInfo {
   join_code: string;
   sequential_unlock: boolean;
   survey_enabled: boolean;
+  assistant_enabled: boolean;
   is_archived: boolean;
   student_count: number;
 }

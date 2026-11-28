@@ -164,5 +164,6 @@ async def test_preferences_saved_and_returned(client: AsyncClient) -> None:
         "sfx_volume": 0.5,
         "muted": True,
         "voice_greeting": True,
+        "syna_voice": True,
     }
     assert (await client.put(f"{API}/me/preferences", json={"music_volume": 2}, headers=h)).status_code == 422

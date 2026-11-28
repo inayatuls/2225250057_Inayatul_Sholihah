@@ -54,7 +54,8 @@ class AudioEngine {
   private ensure(): Ctx | null {
     if (!this.supported) return null;
     if (!this.ctx) {
-      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AC =
+        window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       const ctx = new AC();
       const master = ctx.createGain();
       const comp = ctx.createDynamicsCompressor();

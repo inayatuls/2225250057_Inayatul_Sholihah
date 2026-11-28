@@ -50,6 +50,8 @@
 | POST | `/classes/{id}/members/{student_id}/reset-password` | 👩‍🏫 | Reset kata sandi siswa |
 | GET | `/modules` | 🧑‍🎓 | Daftar modul materi (M1–M6) + status progres siswa |
 | GET | `/practice-levels` | 🧑‍🎓 | Level Latihan Soal (L1 Mudah, L2 Sedang, L3 Sulit); selalu terbuka berurutan |
+| GET | `/assistant/status` | 🧑‍🎓 | Asisten tersedia? (`not_configured` bila GROQ_API_KEY kosong, `disabled_by_teacher` bila dimatikan guru) |
+| POST | `/assistant/ask` | 🧑‍🎓 | Tanya asisten materi. Body: `question` (2–500 karakter), `history` (≤ 6 giliran teks). Error: `422 PERSONAL_DATA`, `403 ASSISTANT_DISABLED`, `429`, `502/503 ASSISTANT_*` |
 | GET | `/graph-sets` | 🧑‍🎓 | Set Literasi Grafik G1–G4 (satu per indikator literasi); selalu terbuka |
 | POST | `/practice-levels/{code}/start` | 🧑‍🎓 | Mulai/ulangi sesi latihan atau set grafik (petunjuk set itu direset) |
 | GET | `/modules/{code}` | 🧑‍🎓 | Detail modul + segmen materi |

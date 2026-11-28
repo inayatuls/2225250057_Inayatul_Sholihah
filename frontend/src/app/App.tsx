@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Spinner } from '../components/ui/Basics';
 import { ChangePasswordPage, JoinClassPage, LoginPage, RegisterPage } from '../features/auth/AuthPages';
+import SynaPage from '../features/assistant/SynaPage';
 import ExplorePage from '../features/explore/ExplorePage';
 import ProfileEditPage from '../features/profile/ProfileEditPage';
 import AudioController from '../features/settings/AudioController';
@@ -50,33 +51,182 @@ export default function App() {
 
   return (
     <>
-    <AudioController />
-    <Routes>
-      <Route path="/masuk" element={<GuestOnly><LoginPage /></GuestOnly>} />
-      <Route path="/daftar" element={<GuestOnly><RegisterPage /></GuestOnly>} />
-      <Route path="/ganti-sandi" element={<Guard><ChangePasswordPage /></Guard>} />
+      <AudioController />
+      <Routes>
+        <Route
+          path="/masuk"
+          element={
+            <GuestOnly>
+              <LoginPage />
+            </GuestOnly>
+          }
+        />
+        <Route
+          path="/daftar"
+          element={
+            <GuestOnly>
+              <RegisterPage />
+            </GuestOnly>
+          }
+        />
+        <Route
+          path="/ganti-sandi"
+          element={
+            <Guard>
+              <ChangePasswordPage />
+            </Guard>
+          }
+        />
 
-      <Route path="/gabung-kelas" element={<Guard roles={STUDENT}><JoinClassPage /></Guard>} />
-      <Route path="/beranda" element={<Guard roles={STUDENT}><HomePage /></Guard>} />
-      <Route path="/modul/:code" element={<Guard roles={STUDENT}><ModuleIntroPage /></Guard>} />
-      <Route path="/modul/:code/materi" element={<Guard roles={STUDENT}><LessonPage /></Guard>} />
-      <Route path="/modul/:code/latihan" element={<Guard roles={STUDENT}><PracticePage /></Guard>} />
-      <Route path="/modul/:code/hasil" element={<Guard roles={STUDENT}><ResultPage /></Guard>} />
-      <Route path="/latihan" element={<Guard roles={STUDENT}><PracticeLevelsPage /></Guard>} />
-      <Route path="/latihan/:code" element={<Guard roles={STUDENT}><PracticePage key="level" mode="level" /></Guard>} />
-      <Route path="/latihan/:code/hasil" element={<Guard roles={STUDENT}><ResultPage /></Guard>} />
-      <Route path="/eksplor" element={<Guard roles={STUDENT}><ExplorePage /></Guard>} />
-      <Route path="/pemodel" element={<Guard roles={STUDENT}><FreeModelerPage /></Guard>} />
-      <Route path="/saya" element={<Guard roles={STUDENT}><ProfilePage /></Guard>} />
-      <Route path="/saya/edit" element={<Guard roles={STUDENT}><ProfileEditPage /></Guard>} />
-      <Route path="/pengaturan" element={<Guard roles={STUDENT}><SettingsPage /></Guard>} />
+        <Route
+          path="/gabung-kelas"
+          element={
+            <Guard roles={STUDENT}>
+              <JoinClassPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="/beranda"
+          element={
+            <Guard roles={STUDENT}>
+              <HomePage />
+            </Guard>
+          }
+        />
+        <Route
+          path="/modul/:code"
+          element={
+            <Guard roles={STUDENT}>
+              <ModuleIntroPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="/modul/:code/materi"
+          element={
+            <Guard roles={STUDENT}>
+              <LessonPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="/modul/:code/latihan"
+          element={
+            <Guard roles={STUDENT}>
+              <PracticePage />
+            </Guard>
+          }
+        />
+        <Route
+          path="/modul/:code/hasil"
+          element={
+            <Guard roles={STUDENT}>
+              <ResultPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="/latihan"
+          element={
+            <Guard roles={STUDENT}>
+              <PracticeLevelsPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="/latihan/:code"
+          element={
+            <Guard roles={STUDENT}>
+              <PracticePage key="level" mode="level" />
+            </Guard>
+          }
+        />
+        <Route
+          path="/latihan/:code/hasil"
+          element={
+            <Guard roles={STUDENT}>
+              <ResultPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="/eksplor"
+          element={
+            <Guard roles={STUDENT}>
+              <ExplorePage />
+            </Guard>
+          }
+        />
+        <Route
+          path="/pemodel"
+          element={
+            <Guard roles={STUDENT}>
+              <FreeModelerPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="/saya"
+          element={
+            <Guard roles={STUDENT}>
+              <ProfilePage />
+            </Guard>
+          }
+        />
+        <Route
+          path="/saya/edit"
+          element={
+            <Guard roles={STUDENT}>
+              <ProfileEditPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="/pengaturan"
+          element={
+            <Guard roles={STUDENT}>
+              <SettingsPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="/syna"
+          element={
+            <Guard roles={STUDENT}>
+              <SynaPage />
+            </Guard>
+          }
+        />
+        <Route path="/asisten" element={<Navigate to="/syna" replace />} />
 
-      <Route path="/guru" element={<Guard roles={TEACHER}><TeacherHome /></Guard>} />
-      <Route path="/guru/kelas/:id" element={<Guard roles={TEACHER}><ClassPage /></Guard>} />
-      <Route path="/guru/kelas/:id/siswa/:sid" element={<Guard roles={TEACHER}><StudentDetailPage /></Guard>} />
+        <Route
+          path="/guru"
+          element={
+            <Guard roles={TEACHER}>
+              <TeacherHome />
+            </Guard>
+          }
+        />
+        <Route
+          path="/guru/kelas/:id"
+          element={
+            <Guard roles={TEACHER}>
+              <ClassPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="/guru/kelas/:id/siswa/:sid"
+          element={
+            <Guard roles={TEACHER}>
+              <StudentDetailPage />
+            </Guard>
+          }
+        />
 
-      <Route path="*" element={<RootRedirect />} />
-    </Routes>
+        <Route path="*" element={<RootRedirect />} />
+      </Routes>
     </>
   );
 }

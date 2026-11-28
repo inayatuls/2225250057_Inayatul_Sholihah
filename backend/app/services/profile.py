@@ -29,6 +29,8 @@ DEFAULT_PREFERENCES: dict[str, Any] = {
     "sfx_volume": 0.5,
     "muted": False,
     "voice_greeting": True,
+    # Suara Syna (sapaan & membacakan jawaban di halaman Syna)
+    "syna_voice": True,
 }
 
 

@@ -23,6 +23,7 @@ def class_view(c: Classroom, count: int = 0) -> dict[str, Any]:
         "join_code": c.join_code,
         "sequential_unlock": c.sequential_unlock,
         "survey_enabled": c.survey_enabled,
+        "assistant_enabled": c.assistant_enabled,
         "is_archived": c.is_archived,
         "student_count": count,
     }
@@ -57,7 +58,7 @@ async def list_classes(teacher: Teacher, db: DB) -> list[dict[str, Any]]:
 @router.patch("/{class_id}")
 async def patch_class(class_id: str, body: ClassPatch, teacher: Teacher, db: DB) -> dict[str, Any]:
     c = await owned_class(db, teacher, class_id)
-    for field in ("name", "sequential_unlock", "survey_enabled", "is_archived"):
+    for field in ("name", "sequential_unlock", "survey_enabled", "assistant_enabled", "is_archived"):
         val = getattr(body, field)
         if val is not None:
             setattr(c, field, val.strip() if isinstance(val, str) else val)

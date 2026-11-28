@@ -14,7 +14,15 @@ import LiteracyBars from '../literacy/LiteracyBars';
 import TeacherLayout from './TeacherLayout';
 
 interface Overview {
-  class: { id: string; name: string; join_code: string; sequential_unlock: boolean; survey_enabled: boolean; is_archived: boolean };
+  class: {
+    id: string;
+    name: string;
+    join_code: string;
+    sequential_unlock: boolean;
+    survey_enabled: boolean;
+    assistant_enabled: boolean;
+    is_archived: boolean;
+  };
   student_count: number;
   completion_percent: number;
   average_score: number;
@@ -375,6 +383,12 @@ function Settings({ o }: { o: Overview }) {
     <div className="max-w-xl glass rounded-card p-5">
       <Toggle label="Buka modul berurutan" desc="Modul berikutnya terbuka setelah modul sebelumnya selesai." value={o.class.sequential_unlock} k="sequential_unlock" />
       <Toggle label="Kuesioner beban kognitif (skala Paas)" desc="Tampilkan 1 pertanyaan singkat setelah setiap modul." value={o.class.survey_enabled} k="survey_enabled" />
+      <Toggle
+        label="Asisten AI tanya-jawab"
+        desc="Siswa boleh bertanya seputar materi. Hanya teks pertanyaan yang dikirim ke layanan AI (Groq), tanpa nama atau data siswa."
+        value={o.class.assistant_enabled}
+        k="assistant_enabled"
+      />
       <Toggle label="Arsipkan kelas" desc="Siswa tidak dapat bergabung lagi ke kelas yang diarsipkan." value={o.class.is_archived} k="is_archived" />
       {msg && <p className="mt-2 text-sm text-ink-muted">{msg}</p>}
     </div>

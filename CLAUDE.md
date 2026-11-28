@@ -114,7 +114,7 @@ Saat membuat UI, materi, atau soal, patuhi aturan berikut:
 1. Setiap soal pemodelan mengikuti **5 langkah tetap**: ① Pahami → ② Rumuskan → ③ Selesaikan → ④ Tafsirkan → ⑤ Periksa. Urutan, ikon, dan warna stepper tidak boleh berubah antarlayar.
 2. Model hanya memakai **pustaka MP-1 s.d. MP-8** (lihat docs/13 §4). Model baru ditambahkan sebagai `kind` baru beserta fixture, solver TS, solver Python, dan dokumentasi.
 3. **Mesin model wajib berupa fungsi murni dan deterministik.** Perubahan pada `lib/math/models/` atau `services/modeling.py` harus menambah/memperbarui fixture di `shared/model-fixtures/` dan lulus di kedua sisi.
-4. **Tidak memakai AI/LLM/NLP** untuk memodelkan atau menyelesaikan soal (keputusan desain; lihat docs/13 §12).
+4. **Tidak memakai AI/LLM/NLP** untuk memodelkan, menyelesaikan, atau **menilai** soal (keputusan desain; lihat docs/13 §12). Satu-satunya pengecualian: **Syna**, asisten tanya-jawab (`/syna`, Groq) yang hanya menjelaskan konsep, bisa dimatikan guru per kelas, dan tidak memengaruhi skor.
 5. Konvensi arah: kanan/timur = +x, kiri/barat = −x, atas/utara = +y, bawah/selatan = −y.
 6. Langkah penyelesaian dari mesin ditulis dalam bahasa Indonesia, satu operasi per langkah, dengan instruksi kanvas yang sesuai.
 7. Tombol "Jalankan Model" tidak boleh muncul sebelum siswa mencoba (level 1–2), agar siswa tidak pasif.
@@ -127,6 +127,7 @@ Saat membuat UI, materi, atau soal, patuhi aturan berikut:
 - Jangan pernah melakukan commit file `.env`, kunci, atau keystore Android.
 - Validasi semua input di backend (Pydantic). Guru hanya boleh mengakses data siswa di kelasnya sendiri — **selalu cek kepemilikan kelas** di service layer.
 - Jangan mengirim data pengguna ke layanan pihak ketiga (analytics, AI) tanpa persetujuan eksplisit.
+- Asisten Groq: yang dikirim **hanya teks pertanyaan & percakapan sesi itu** — tanpa nama, username, kelas, foto, skor, atau ID. Email/nomor HP ditolak sebelum dikirim. `GROQ_API_KEY` hanya di `backend/.env`, tidak pernah di kode, git, atau frontend.
 
 ## 8. Definition of Done
 

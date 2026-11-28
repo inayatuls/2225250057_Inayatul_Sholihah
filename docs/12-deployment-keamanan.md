@@ -129,6 +129,14 @@ Mengacu pada **UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi** (data ana
    - Server memeriksa ulang isi file (magic bytes harus cocok dengan Content-Type), ukuran ≤ 1 MB, dimensi 32–1024 px; hanya PNG/JPEG/WebP (SVG ditolak).
    - Foto hanya dapat dilihat oleh siswa itu sendiri dan guru di kelasnya; disajikan dengan `Cache-Control: private`, `X-Content-Type-Options: nosniff`, dan CSP `sandbox`.
    - Gender bersifat opsional (ada pilihan "Tidak ingin menyebutkan") dan **tidak** ditampilkan ke guru maupun siswa lain.
+11. **Asisten AI tanya-jawab (Groq):**
+   - Data yang dikirim ke Groq **hanya** teks pertanyaan dan percakapan sesi itu (maks. 6 giliran). Tidak ada nama, username, kelas, foto, skor, atau ID pengguna; field `user` tidak dikirim.
+   - Pertanyaan yang memuat email atau nomor HP ditolak di perangkat **dan** di server sebelum dikirim.
+   - Riwayat percakapan hanya disimpan di sesi browser siswa, tidak di database.
+   - Guru dapat mematikan asisten per kelas (`classes.assistant_enabled`, migrasi `28a973a97841`). Siswa diberi tahu bahwa jawaban dibuat AI dan bisa keliru; penilaian tetap oleh aplikasi.
+   - `GROQ_API_KEY` disimpan di variabel lingkungan server (`backend/.env` / pengaturan platform hosting), tidak pernah di frontend atau git. Batas 12 pertanyaan/menit/siswa (`ASSISTANT_RATE_PER_MIN`).
+   - Disarankan meminta persetujuan sekolah/orang tua sebelum mengaktifkan asisten pada uji coba.
+   - **Syna (identitas asisten):** nama panggilan siswa hanya dipakai untuk sapaan di perangkat ("Halo, [nama]! Ada yang bisa Syna bantu?") dan **tidak** dikirim ke Groq. Suara Syna memakai Web Speech API; bila browser memilih suara *online* (mis. "Google Bahasa Indonesia" di Chrome, "Microsoft Gadis Online" di Edge), teks yang diucapkan, termasuk nama panggilan pada sapaan, diproses oleh layanan suara milik browser tersebut. Siswa dapat mematikan suara lewat tombol "Suara aktif/mati" (`preferences.syna_voice`).
 10. **Audio:** musik latar & efek suara dibangkitkan oleh aplikasi (Web Audio API), orisinal dan bebas lisensi. Sapaan suara memakai text-to-speech bawaan browser; teks tidak dikirim ke layanan pihak ketiga oleh aplikasi.
 
 ## 8. Pemantauan & Cadangan

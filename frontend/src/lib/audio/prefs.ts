@@ -9,6 +9,7 @@ export const DEFAULT_PREFS: Preferences = {
   sfx_volume: 0.5,
   muted: false,
   voice_greeting: true,
+  syna_voice: true,
 };
 
 const KEY = 'kartesia-audio';
