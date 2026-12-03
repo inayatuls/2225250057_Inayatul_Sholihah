@@ -164,3 +164,14 @@ async def test_reasoning_effort_only_for_gpt_oss(
 def test_clean_answer_plain_text() -> None:
     raw = "## Kuadran\n**Kuadran II** berisi titik \((-3, 2)\).\n\n\n\nx‑nya negatif."
     assert svc.clean_answer(raw) == "Kuadran\nKuadran II berisi titik (-3, 2).\n\nx-nya negatif."
+
+
+def test_clean_answer_removes_code_fences() -> None:
+    assert svc.clean_answer("Titik asal itu (0, 0). 😊\n\n```") == "Titik asal itu (0, 0). 😊"
+    assert svc.clean_answer("```text\n(3, -2)\n```") == "(3, -2)"
+
+
+def test_system_prompt_has_no_personal_placeholders() -> None:
+    # Syna tidak diberi nama siswa (privasi, CLAUDE.md §7); kepribadian tetap ada
+    assert "Syna" in svc.SYSTEM_PROMPT and "KETEPATAN" in svc.SYSTEM_PROMPT
+    assert "{" not in svc.SYSTEM_PROMPT
