@@ -117,7 +117,13 @@ export default function AudioController() {
 
   if (!toast || !isStudent) return null;
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-4" role="status" aria-live="polite">
+    // Di bawah, tepat di atas navigasi bawah: tidak menutupi tombol Menu & judul di header.
+    // z-30: di atas konten & navigasi (z-10), di bawah menu samping (z-40) dan modal (z-50).
+    <div
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 flex justify-center px-4"
+      role="status"
+      aria-live="polite"
+    >
       <div className="glass-strong pointer-events-auto flex w-full max-w-[420px] items-start gap-3 rounded-2xl p-3 text-sm text-ink">
         <span className="glass-btn flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
           <Icon as={Volume2} size={18} />

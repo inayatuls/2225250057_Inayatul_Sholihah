@@ -4,6 +4,10 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Spinner } from '../components/ui/Basics';
 import { ChangePasswordPage, JoinClassPage, LoginPage, RegisterPage } from '../features/auth/AuthPages';
 import SynaPage from '../features/assistant/SynaPage';
+import AboutPage from '../features/about/AboutPage';
+import NotificationsPage from '../features/notifications/NotificationsPage';
+import DisplayPage from '../features/settings/DisplayPage';
+import AppDrawer from './AppDrawer';
 import ExplorePage from '../features/explore/ExplorePage';
 import ProfileEditPage from '../features/profile/ProfileEditPage';
 import AudioController from '../features/settings/AudioController';
@@ -45,6 +49,7 @@ const TEACHER: Role[] = ['teacher', 'admin'];
 
 export default function App() {
   const markReady = useAuth((s) => s.markReady);
+  const isStudent = useAuth((s) => s.user?.role === 'student');
   useEffect(() => {
     void tryRefresh().finally(markReady);
   }, [markReady]);
@@ -52,6 +57,7 @@ export default function App() {
   return (
     <>
       <AudioController />
+      {isStudent && <AppDrawer />}
       <Routes>
         <Route
           path="/masuk"
@@ -199,6 +205,30 @@ export default function App() {
           }
         />
         <Route path="/asisten" element={<Navigate to="/syna" replace />} />
+        <Route
+          path="/notifikasi"
+          element={
+            <Guard roles={STUDENT}>
+              <NotificationsPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="/tampilan"
+          element={
+            <Guard roles={STUDENT}>
+              <DisplayPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="/tentang"
+          element={
+            <Guard roles={STUDENT}>
+              <AboutPage />
+            </Guard>
+          }
+        />
 
         <Route
           path="/guru"

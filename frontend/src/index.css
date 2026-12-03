@@ -186,6 +186,71 @@ body {
   }
 }
 
+/*
+ * Pengaturan Tampilan (lib/display.ts → atribut data-* di <html>)
+ * 1) Teks besar: ukuran rem naik 12,5 %, ukuran piksel tetap ikut dinaikkan.
+ */
+html[data-text='large'] {
+  font-size: 112.5%;
+}
+html[data-text='large'] .text-\[10px\] {
+  font-size: 11.5px;
+}
+html[data-text='large'] .text-\[11px\] {
+  font-size: 12.5px;
+}
+html[data-text='large'] .text-\[15px\] {
+  font-size: 17px;
+}
+html[data-text='large'] .text-\[16px\] {
+  font-size: 18px;
+}
+html[data-text='large'] .text-\[17px\] {
+  font-size: 19px;
+}
+html[data-text='large'] .text-\[19px\] {
+  font-size: 21px;
+}
+html[data-text='large'] .text-\[26px\] {
+  font-size: 29px;
+}
+
+/* 2) Kurangi animasi (sama seperti pengaturan sistem prefers-reduced-motion) */
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* 3) Efek kaca ringan: tanpa blur (lebih lancar di HP lama), latar lebih pekat agar tetap terbaca */
+html[data-glass='lite'] {
+  --glass-blur: 0px;
+}
+html[data-glass='lite'] .glass,
+html[data-glass='lite'] .glass-strong,
+html[data-glass='lite'] .glass-dark,
+html[data-glass='lite'] .glass-btn,
+html[data-glass='lite'] .glass-soft,
+html[data-glass='lite'] .backdrop-blur-\[2px\] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-glass='lite'] .glass {
+  background: rgba(255, 255, 255, 0.9);
+}
+html[data-glass='lite'] .glass-strong {
+  background: #fff;
+}
+html[data-glass='lite'] .glass-dark {
+  background: rgba(255, 255, 255, 0.16);
+}
+html[data-glass='lite'] .glass-soft {
+  background: rgba(255, 255, 255, 0.92);
+}
+
 /* Maskot Syna: mengapung, berkedip, antena berpendar, mulut bergerak saat bicara */
 @keyframes syna-glow {
   0%,

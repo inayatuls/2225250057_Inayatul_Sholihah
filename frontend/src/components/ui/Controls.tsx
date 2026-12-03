@@ -25,7 +25,11 @@ export function Switch({
       onClick={() => onChange(!checked)}
       className="flex min-h-[52px] w-full items-center gap-3 text-left disabled:opacity-50"
     >
-      {icon && <span className="glass-soft flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-brand-700">{icon}</span>}
+      {icon && (
+        <span className="glass-soft flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-brand-700">
+          {icon}
+        </span>
+      )}
       <span className="flex-1">
         <span className="block font-medium text-ink">{label}</span>
         {description && <span className="block text-xs text-ink-muted">{description}</span>}
@@ -33,7 +37,9 @@ export function Switch({
       <span
         aria-hidden
         className={`relative h-7 w-12 shrink-0 rounded-full border transition ${
-          checked ? 'border-white/40 bg-gradient-to-br from-brand-500 to-brand-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]' : 'border-white/70 bg-white/50'
+          checked
+            ? 'border-white/40 bg-gradient-to-br from-brand-500 to-brand-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]'
+            : 'border-white/70 bg-white/50'
         }`}
       >
         <span
@@ -74,5 +80,41 @@ export function VolumeSlider({
       />
       <span className="w-10 shrink-0 text-right text-xs font-semibold tabular-nums text-brand-700">{pct}%</span>
     </label>
+  );
+}
+
+/** Pilihan tersegmentasi (mis. Normal / Besar). Target sentuh ≥ 48 px. */
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (v: T) => void;
+  label: string;
+}) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="glass-soft grid auto-cols-fr grid-flow-col gap-1 rounded-2xl p-1"
+    >
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={`min-h-[48px] rounded-xl px-3 text-sm font-semibold transition ${
+            value === o.value ? 'glass-btn' : 'text-ink-muted hover:bg-white/50'
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
   );
 }

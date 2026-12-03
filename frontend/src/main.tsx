@@ -6,7 +6,9 @@ import { registerSW } from 'virtual:pwa-register';
 import App from './app/App';
 import { captureInstallPrompt } from './features/install/InstallApp';
 import './index.css';
+import { applyDisplay, readDisplay } from './lib/display';
 
+applyDisplay(readDisplay());
 captureInstallPrompt();
 registerSW({ immediate: true });
 
