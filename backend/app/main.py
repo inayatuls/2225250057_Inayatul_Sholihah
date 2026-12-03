@@ -1,5 +1,6 @@
 """Aplikasi FastAPI. Juga menyajikan hasil build frontend (PWA) dari satu server."""
 
+import logging
 from pathlib import Path
 
 from fastapi import APIRouter, FastAPI, Request
@@ -8,11 +9,23 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 
 from app.api.v1 import assistant, auth, classes, learning, me, modeling, teacher
-from app.core.config import get_settings
+from app.core.config import ProductionConfigError, get_settings
 
 settings = get_settings()
+log = logging.getLogger("kartesia")
 
-app = FastAPI(title="Kartesia API", version="0.1.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
+# Produksi: gagal start lebih baik daripada berjalan dengan secret contoh atau database sementara
+if problems := settings.production_problems():
+    raise ProductionConfigError("Konfigurasi produksi belum aman:\n- " + "\n- ".join(problems))
+
+app = FastAPI(
+    title="Kartesia API",
+    version="0.1.0",
+    # Dokumentasi API interaktif hanya di pengembangan
+    docs_url=None if settings.is_production else "/api/docs",
+    redoc_url=None,
+    openapi_url=None if settings.is_production else "/api/openapi.json",
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -43,6 +56,16 @@ async def validation_handler(_: Request, exc: RequestValidationError) -> JSONRes
                 "errors": [{"loc": list(e.get("loc", [])), "msg": e.get("msg")} for e in exc.errors()],
             }
         },
+    )
+
+
+@app.exception_handler(Exception)
+async def unhandled_handler(request: Request, exc: Exception) -> JSONResponse:
+    # Detail hanya ke log server; pengguna menerima pesan umum tanpa jejak kode/SQL/secret
+    log.exception("Kesalahan tak terduga pada %s %s", request.method, request.url.path)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": {"code": "INTERNAL_ERROR", "message": "Terjadi kesalahan pada server. Coba lagi nanti."}},
     )
 
 

@@ -94,7 +94,7 @@ Error: `409 USERNAME_TAKEN`, `422 VALIDATION_ERROR`.
 ```json
 { "identifier": "raka08", "password": "rahasia1" }
 ```
-Respons sama seperti register (200). Error: `401 INVALID_CREDENTIALS`, `429 TOO_MANY_ATTEMPTS` (5 percobaan/menit/IP). Jika `must_change_password = true`, respons menyertakan `"must_change_password": true`.
+Respons sama seperti register (200). Error: `401 INVALID_CREDENTIALS`, `429 TOO_MANY_ATTEMPTS` (pembatas berlapis: 5 login gagal/5 menit per akun+IP — direset saat berhasil; 20 gagal/jam per akun; 50 gagal/15 menit per IP; 120 percobaan/menit per IP. Dicek sebelum kata sandi diverifikasi, sehingga satu kelas dengan satu IP sekolah tidak saling mengunci). Jika `must_change_password = true`, respons menyertakan `"must_change_password": true`.
 
 ### 3.3 `POST /classes` (guru)
 ```json

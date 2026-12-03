@@ -8,6 +8,8 @@ dependencies = [
   "uvicorn[standard]>=0.32",
   "sqlalchemy[asyncio]>=2.0.36",
   "aiosqlite>=0.20",
+  # PostgreSQL (produksi/Neon)
+  "asyncpg>=0.30",
   "alembic>=1.14",
   "pydantic>=2.9",
   "pydantic-settings>=2.6",

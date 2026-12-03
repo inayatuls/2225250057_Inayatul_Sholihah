@@ -1,0 +1,27 @@
+# Render Blueprint — Kartesia (satu Web Service Docker; database PostgreSQL di Neon).
+# Nilai rahasia TIDAK ditulis di sini: "sync: false" berarti Render meminta nilainya di dashboard,
+# dan JWT_SECRET dibuat acak oleh Render (generateValue). Panduan: docs/12-deployment-keamanan.md
+services:
+  - type: web
+    name: kartesia
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    region: singapore
+    plan: free
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL # connection string Neon (rahasia)
+        sync: false
+      - key: JWT_SECRET # dibuat acak & kuat oleh Render, berbeda dari development
+        generateValue: true
+      - key: GROQ_API_KEY # kunci Groq (rahasia); kosongkan untuk mematikan Syna
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: CORS_ORIGINS # URL layanan ini, mis. https://kartesia.onrender.com
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"

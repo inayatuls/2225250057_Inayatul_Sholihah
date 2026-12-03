@@ -1,0 +1,41 @@
+# Jangan pernah masuk ke konteks build / image
+**/.env
+**/.env.*
+!**/.env.example
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/*.jks
+**/*.keystore
+**/*.pem
+**/*.key
+
+# Git, editor, sistem
+.git
+.gitignore
+.github
+.vscode
+.idea
+.claude
+**/.DS_Store
+**/Thumbs.db
+
+# Dependensi & hasil build lokal (dibuat ulang di dalam Docker)
+**/node_modules
+frontend/dist
+frontend/dev-dist
+**/.venv
+**/__pycache__
+**/*.pyc
+**/*.egg-info
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+
+# Tidak dibutuhkan saat runtime
+backend/tests
+backend/uploads
+docs
+shared
+jalankan.ps1
+*.md

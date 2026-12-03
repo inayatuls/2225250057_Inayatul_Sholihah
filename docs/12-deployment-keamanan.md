@@ -9,7 +9,7 @@
 ## Daftar Isi
 1. [Lingkungan](#1-lingkungan)
 2. [Variabel Lingkungan](#2-variabel-lingkungan)
-3. [Deployment](#3-deployment)
+3. [Deployment (Vercel + Neon)](#3-deployment-vercel--neon)
 4. [Build Android](#4-build-android)
 5. [CI/CD](#5-cicd)
 6. [Keamanan](#6-keamanan)
@@ -20,52 +20,68 @@
 
 ## 1. Lingkungan
 
-| Lingkungan | Frontend | Backend | Basis Data | Kegunaan |
-|------------|----------|---------|------------|----------|
-| Lokal (dev) | `localhost:5173` | `localhost:8000` | SQLite / Postgres Docker | Pengembangan |
-| Staging | Preview Vercel/Netlify | Render/Railway (instance staging) | Neon/Supabase (branch staging) | Uji ahli & uji perorangan |
-| Produksi | Vercel/Netlify | Render/Railway | Neon/Supabase | Uji coba lapangan |
+| Lingkungan | Aplikasi (frontend + API) | Basis Data | Kegunaan |
+|------------|---------------------------|------------|----------|
+| Lokal (dev) | `localhost:8000` (atau Vite `localhost:5173` + proxy `/api`) | SQLite `backend/dev.db` | Pengembangan |
+| Produksi | **Vercel Hobby**, satu proyek & satu domain HTTPS, mis. `https://kartesia.vercel.app` | PostgreSQL **Neon** | Uji coba lapangan |
+
+**Satu domain.** Vercel Services menjalankan dua layanan dalam satu proyek (`vercel.json`): frontend Vite di `/` (CDN, fallback SPA ke `index.html`) dan FastAPI sebagai Vercel Function di `/api/*` (path utuh diteruskan, jadi rute tetap `/api/v1/...`). Jangan memisahkan frontend dan backend ke domain berbeda: cookie refresh `SameSite=Lax` tidak terkirim lintas domain.
 
 ## 2. Variabel Lingkungan
 
-### Backend (`backend/.env.example`)
-```env
-APP_ENV=development
-DATABASE_URL=sqlite+aiosqlite:///./dev.db
-# Produksi: postgresql+asyncpg://user:pass@host:5432/kartesiusku
-JWT_SECRET=ganti-dengan-string-acak-panjang
-JWT_ACCESS_TTL_MIN=15
-JWT_REFRESH_TTL_DAYS=7
-CORS_ORIGINS=http://localhost:5173,https://localhost,capacitor://localhost
-TEACHER_REQUIRES_APPROVAL=false
-RATE_LIMIT_LOGIN=5/minute
-```
+Nilai rahasia **hanya** diisi di dashboard Vercel (Settings → Environment Variables) dan GitHub Secrets, atau `backend/.env` lokal. Tidak pernah di kode, dokumen, atau Git. `backend/.env` ada di `.gitignore` dan `.vercelignore`.
 
-### Frontend (`frontend/.env.example`)
-```env
-VITE_API_URL=http://localhost:8000/api/v1
-VITE_APP_NAME=KartesiusKu
-```
+| Variabel | Produksi (Vercel, scope **Production**) | Rahasia? | Keterangan |
+|----------|------------------------------------------|----------|------------|
+| `APP_ENV` | `production` | Tidak | Penjaga produksi: fungsi **menolak start** bila `JWT_SECRET` lemah/contoh, `DATABASE_URL` masih SQLite, atau `CORS_ORIGINS` = `*`. Juga mematikan `/api/docs`. |
+| `DATABASE_URL` | Connection string Neon versi **pooled** (host mengandung `-pooler`) | **Ya** | Tempel apa adanya (`postgresql://…?sslmode=require&channel_binding=require`). Aplikasi mengubahnya ke `asyncpg` + SSL dan mematikan cache prepared statement untuk pooler. |
+| `JWT_SECRET` | Acak, ≥ 32 karakter | **Ya** | Buat sendiri, mis. `python -c "import secrets; print(secrets.token_urlsafe(64))"`. Berbeda dari development. Mengganti nilainya membuat semua pengguna login ulang. |
+| `GROQ_API_KEY` | Kunci dari console.groq.com | **Ya** | Kosongkan untuk mematikan Syna. |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` | Tidak | |
+| `CORS_ORIGINS` | URL produksi, mis. `https://kartesia.vercel.app` | Tidak | Satu domain sehingga CORS praktis tidak dipakai. **Jangan** `*`. |
+| `VERCEL` | (diisi otomatis oleh Vercel, jangan diisi) | Tidak | Mengaktifkan mode serverless: tanpa pool koneksi (NullPool) dan IP pengunjung dari `X-Forwarded-For` yang ditimpa Vercel. |
+| `JWT_ACCESS_TTL_MIN`, `JWT_REFRESH_TTL_DAYS`, `ASSISTANT_RATE_PER_MIN` | Opsional | Tidak | Bawaan 15 menit, 7 hari, 12/menit. |
+| `LOGIN_FAILS_PER_ACCOUNT_IP`, `LOGIN_FAILS_PER_ACCOUNT_HOUR`, `LOGIN_FAILS_PER_IP_15MIN`, `LOGIN_IP_ATTEMPTS_PER_MIN` | Opsional | Tidak | Pembatas login berlapis, bawaan 5 gagal/5 menit (akun+IP), 20 gagal/jam (akun), 50 gagal/15 menit (IP), 120 percobaan/menit (IP). `LOGIN_RATE_PER_MIN` lama tidak dipakai lagi. |
 
-File `.env` asli **tidak boleh** di-commit (masukkan ke `.gitignore`).
+`COOKIE_SECURE` tidak perlu diisi: di produksi selalu dipaksa `true`. Frontend tidak butuh variabel apa pun (`VITE_API_URL` dibiarkan kosong).
 
-## 3. Deployment
+**GitHub Secret** (Settings → Secrets and variables → Actions): `NEON_DIRECT_DATABASE_URL` = connection string Neon versi **direct** (tanpa `-pooler`), khusus untuk migrasi.
 
-### 3.1 Backend (Render/Railway)
-1. Hubungkan repositori, root `backend/`.
-2. Build: `pip install .` · Start: `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
-3. Isi variabel lingkungan produksi; `JWT_SECRET` dibuat dengan `python -c "import secrets; print(secrets.token_urlsafe(64))"`.
-4. Jalankan seed sekali: `python -m app.seed`.
-5. Health check: `/api/v1/health`.
+## 3. Deployment (Vercel + Neon)
 
-### 3.2 Basis Data (Neon/Supabase)
-- Buat database PostgreSQL, salin connection string ke `DATABASE_URL`.
-- Aktifkan SSL (`?sslmode=require`).
+### 3.1 Siapkan database Neon
+1. Buat proyek di [neon.tech](https://neon.tech) (paket Free), region **AWS Asia Pacific (Singapore)**.
+2. Salin dua connection string dari dashboard Neon: **pooled** (untuk Vercel) dan **direct** (untuk migrasi).
+3. Data siswa tersimpan di Neon, jadi tidak hilang saat redeploy.
 
-### 3.3 Frontend (Vercel/Netlify)
-1. Root `frontend/`, build `npm run build`, output `dist`.
-2. Set `VITE_API_URL` ke URL backend produksi.
-3. Tambahkan rewrite SPA: semua rute → `index.html`.
+### 3.2 Migrasi skema & seed (GitHub Actions, manual)
+Vercel Function tidak punya tahap "start", jadi migrasi **tidak** berjalan otomatis saat deploy.
+1. Isi GitHub Secret `NEON_DIRECT_DATABASE_URL`.
+2. GitHub → **Actions → "Migrasi database Neon" → Run workflow** (`.github/workflows/db-migrate.yml`): `alembic upgrade head` lalu `python -m app.seed` (idempoten, **tanpa** akun demo).
+3. Jalankan lagi setiap ada migrasi baru (folder `backend/alembic/versions`) **sebelum** deploy kode yang membutuhkannya.
+
+### 3.3 Buat proyek Vercel
+1. Push repositori ke GitHub (tanpa `.env`).
+2. Vercel → **Add New → Project** → impor repositori. **Root Directory**: root repositori. **Framework Preset**: **Services** (membaca `vercel.json`).
+3. Isi Environment Variables (tabel §2) dengan scope **Production** saja. Jangan memberi `DATABASE_URL` produksi ke scope *Preview*, supaya deploy pratinjau tidak menulis ke database siswa.
+4. Deploy. Cek `https://<proyek>.vercel.app/api/v1/health` → `{"status":"ok"}`, lalu buka aplikasinya.
+
+### 3.4 Akun pertama
+- Akun demo tidak dibuat di produksi (kata sandinya publik).
+- Guru mendaftar lewat halaman Daftar, membuat kelas, lalu membagikan kode kelas ke siswa.
+
+### 3.5 Batasan Vercel Hobby yang relevan
+- Hanya untuk penggunaan pribadi/non-komersial (Terms of Service Vercel).
+- Body permintaan/respons ≤ 4,5 MB (foto profil dibatasi 1 MB; aman). Durasi fungsi ≤ 300 detik (Syna ±2 detik; aman).
+- Permintaan pertama setelah lama sepi bisa lebih lambat (cold start Python).
+- Pembatas percobaan (login, Syna) tersimpan di memori instance; di serverless tiap instance punya hitungannya sendiri sehingga batasnya lebih longgar.
+- Vercel Services masih **Beta**.
+
+### 3.6 Image Docker / Render (alternatif, tidak dipakai di Vercel)
+`Dockerfile`, `.dockerignore`, `render.yaml`, dan `backend/scripts/start.sh` tetap tersedia untuk hosting berbasis container (Render/Fly/VPS). Di sana start container menjalankan migrasi → seed → uvicorn `--proxy-headers`. Catatan: di belakang proxy yang tidak menimpa `X-Forwarded-For`, opsi `--forwarded-allow-ips "*"` membuat IP pengunjung bisa dipalsukan; batasi ke jaringan proxy.
+
+### 3.7 Menguji dengan PostgreSQL secara lokal
+`TEST_DATABASE_URL=postgresql+asyncpg://user@localhost/kartesia_test pytest` menjalankan seluruh tes backend pada database **kosong khusus tes** (tabel dihapus & dibuat ulang).
 
 ## 4. Build Android
 
