@@ -50,6 +50,8 @@
 | POST | `/classes/{id}/members/{student_id}/reset-password` | 👩‍🏫 | Reset kata sandi siswa |
 | GET | `/modules` | 🧑‍🎓 | Daftar modul materi (M1–M6) + status progres siswa |
 | GET | `/practice-levels` | 🧑‍🎓 | Level Latihan Soal (L1 Mudah, L2 Sedang, L3 Sulit); selalu terbuka berurutan |
+| GET | `/assistant/status` | 🧑‍🎓 | Asisten tersedia? (`not_configured` bila GROQ_API_KEY kosong, `disabled_by_teacher` bila dimatikan guru) |
+| POST | `/assistant/ask` | 🧑‍🎓 | Tanya asisten materi. Body: `question` (2–500 karakter), `history` (≤ 6 giliran teks). Error: `422 PERSONAL_DATA`, `403 ASSISTANT_DISABLED`, `429`, `502/503 ASSISTANT_*` |
 | GET | `/graph-sets` | 🧑‍🎓 | Set Literasi Grafik G1–G4 (satu per indikator literasi); selalu terbuka |
 | POST | `/practice-levels/{code}/start` | 🧑‍🎓 | Mulai/ulangi sesi latihan atau set grafik (petunjuk set itu direset) |
 | GET | `/modules/{code}` | 🧑‍🎓 | Detail modul + segmen materi |
@@ -92,7 +94,7 @@ Error: `409 USERNAME_TAKEN`, `422 VALIDATION_ERROR`.
 ```json
 { "identifier": "raka08", "password": "rahasia1" }
 ```
-Respons sama seperti register (200). Error: `401 INVALID_CREDENTIALS`, `429 TOO_MANY_ATTEMPTS` (5 percobaan/menit/IP). Jika `must_change_password = true`, respons menyertakan `"must_change_password": true`.
+Respons sama seperti register (200). Error: `401 INVALID_CREDENTIALS`, `429 TOO_MANY_ATTEMPTS` (pembatas berlapis: 5 login gagal/5 menit per akun+IP — direset saat berhasil; 20 gagal/jam per akun; 50 gagal/15 menit per IP; 120 percobaan/menit per IP. Dicek sebelum kata sandi diverifikasi, sehingga satu kelas dengan satu IP sekolah tidak saling mengunci). Jika `must_change_password = true`, respons menyertakan `"must_change_password": true`.
 
 ### 3.3 `POST /classes` (guru)
 ```json

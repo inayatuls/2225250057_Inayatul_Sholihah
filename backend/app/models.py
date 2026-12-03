@@ -4,7 +4,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
@@ -71,6 +71,8 @@ class Classroom(Base):
     join_code: Mapped[str] = mapped_column(String(6), unique=True)
     sequential_unlock: Mapped[bool] = mapped_column(Boolean, default=True)
     survey_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Asisten AI tanya-jawab (Groq) boleh dipakai siswa kelas ini
+    assistant_enabled: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     is_archived: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 

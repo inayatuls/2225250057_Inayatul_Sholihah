@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.deps import DB
 from app.core.errors import AppError, conflict
-from app.core.ratelimit import login_limiter
+from app.core.ratelimit import client_ip, login_limiter
 from app.core.security import (
     create_access_token,
     hash_password,
@@ -121,12 +121,14 @@ async def register_teacher(body: RegisterTeacher, db: DB, response: Response) ->
 
 @router.post("/login")
 async def login(body: Login, db: DB, request: Request, response: Response) -> dict[str, Any]:
-    ip = request.client.host if request.client else "unknown"
-    login_limiter.check(f"login:{ip}", get_settings().login_rate_per_min)
     ident = body.identifier.strip().lower()
+    ip = client_ip(request)
+    login_limiter.before_attempt(ident, ip)  # 429 sebelum kata sandi diperiksa
     user = (await db.execute(select(User).where(or_(User.username == ident, User.email == ident)))).scalar_one_or_none()
     if not user or not user.is_active or not verify_password(body.password, user.password_hash):
+        login_limiter.failed(ident, ip)
         raise AppError(401, "INVALID_CREDENTIALS", "Username/email atau kata sandi salah.")
+    login_limiter.succeeded(ident, ip)
     return await _issue(db, user, response)
 
 

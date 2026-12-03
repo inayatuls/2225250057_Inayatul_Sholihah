@@ -1,0 +1,3 @@
+# Skrip shell & Dockerfile dijalankan di Linux (Docker/Render): selalu akhiran baris LF
+*.sh text eol=lf
+Dockerfile text eol=lf

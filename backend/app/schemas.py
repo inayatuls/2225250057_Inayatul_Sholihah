@@ -45,6 +45,17 @@ class MePatch(BaseModel):
         return " ".join(v.split()) if isinstance(v, str) else v
 
 
+class ChatTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=1500)
+
+
+class AssistantAsk(BaseModel):
+    question: str = Field(min_length=2, max_length=500)
+    # Riwayat percakapan sesi ini (hanya teks), maksimal 6 giliran terakhir
+    history: list[ChatTurn] = Field(default_factory=list, max_length=6)
+
+
 class PreferencesPatch(BaseModel):
     music_enabled: bool | None = None
     music_volume: float | None = Field(default=None, ge=0, le=1)
@@ -52,6 +63,7 @@ class PreferencesPatch(BaseModel):
     sfx_volume: float | None = Field(default=None, ge=0, le=1)
     muted: bool | None = None
     voice_greeting: bool | None = None
+    syna_voice: bool | None = None
 
 
 class ChangePassword(BaseModel):
@@ -67,6 +79,7 @@ class ClassPatch(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=50)
     sequential_unlock: bool | None = None
     survey_enabled: bool | None = None
+    assistant_enabled: bool | None = None
     is_archived: bool | None = None
 
 

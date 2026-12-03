@@ -5,7 +5,8 @@ from collections.abc import AsyncIterator
 import pytest
 
 _tmp = tempfile.mkdtemp()
-os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{_tmp}/test.db"
+# Bawaan SQLite sementara; isi TEST_DATABASE_URL untuk menguji ke PostgreSQL (database kosong khusus tes!)
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or f"sqlite+aiosqlite:///{_tmp}/test.db"
 os.environ["JWT_SECRET"] = "test-secret-yang-cukup-panjang-untuk-hs256"
 
 from httpx import ASGITransport, AsyncClient  # noqa: E402

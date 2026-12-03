@@ -1,6 +1,16 @@
-import { ChevronRight, Megaphone, Music, MousePointerClick, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import {
+  BotMessageSquare,
+  ChevronRight,
+  Megaphone,
+  Music,
+  MousePointerClick,
+  Pause,
+  Play,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import BottomNav from '../../app/BottomNav';
 import { Card } from '../../components/ui/Basics';
 import { Switch, VolumeSlider } from '../../components/ui/Controls';
@@ -21,8 +31,15 @@ function useMusicPlaying(): boolean {
   return playing;
 }
 
-function SectionTitle({ children }: { children: string }) {
-  return <h2 className="mb-2 mt-6 px-1 text-xs font-semibold uppercase tracking-wider text-ink-muted first:mt-0">{children}</h2>;
+function SectionTitle({ children, id }: { children: string; id?: string }) {
+  return (
+    <h2
+      id={id}
+      className="mb-2 mt-6 scroll-mt-4 px-1 text-xs font-semibold uppercase tracking-wider text-ink-muted first:mt-0"
+    >
+      {children}
+    </h2>
+  );
 }
 
 export default function SettingsPage() {
@@ -33,6 +50,12 @@ export default function SettingsPage() {
   const playing = useMusicPlaying();
   const [avatarMsg, setAvatarMsg] = useState<string | null>(null);
   const hasIndonesianVoice = useIndonesianVoice();
+  const { hash } = useLocation();
+
+  // Dibuka dari menu "Suara dan Audio" (/pengaturan#suara) → langsung ke bagian Suara
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [hash]);
 
   function startIfAllowed(next = prefs) {
     audio.unlock();
@@ -50,9 +73,17 @@ export default function SettingsPage() {
   }
 
   return (
-    <Screen back="/saya" title="Pengaturan" subtitle="Profil, avatar, dan suara aplikasi." nav={<BottomNav />}>
+    <Screen
+      back="/saya"
+      title="Pengaturan"
+      subtitle="Profil, avatar, suara aplikasi, dan suara Syna."
+      nav={<BottomNav />}
+    >
       <SectionTitle>Profil</SectionTitle>
-      <Link to="/saya/edit" className="glass flex items-center gap-3 rounded-card p-4 transition hover:-translate-y-0.5">
+      <Link
+        to="/saya/edit"
+        className="glass flex items-center gap-3 rounded-card p-4 transition hover:-translate-y-0.5"
+      >
         <UserAvatar user={user} size={52} />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-semibold">{user.display_name}</span>
@@ -64,8 +95,13 @@ export default function SettingsPage() {
 
       <SectionTitle>Avatar</SectionTitle>
       <Card>
-        <AvatarPicker value={user.avatar_kind === 'character' ? user.avatar_character : null} onChange={(id) => void pickAvatar(id)} />
-        {user.avatar_kind === 'photo' && <p className="mt-3 text-xs text-ink-muted">Saat ini kamu memakai foto. Pilih avatar untuk menggantinya.</p>}
+        <AvatarPicker
+          value={user.avatar_kind === 'character' ? user.avatar_character : null}
+          onChange={(id) => void pickAvatar(id)}
+        />
+        {user.avatar_kind === 'photo' && (
+          <p className="mt-3 text-xs text-ink-muted">Saat ini kamu memakai foto. Pilih avatar untuk menggantinya.</p>
+        )}
         {avatarMsg && (
           <p className="mt-3 text-xs text-brand-700" role="status">
             {avatarMsg}
@@ -73,7 +109,7 @@ export default function SettingsPage() {
         )}
       </Card>
 
-      <SectionTitle>Suara</SectionTitle>
+      <SectionTitle id="suara">Suara</SectionTitle>
       <Card className="divide-y divide-white/60 !py-2">
         <Switch
           checked={prefs.muted}
@@ -167,7 +203,9 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   disabled={prefs.muted}
-                  onClick={() => void speakIndonesian(greetingText(user.display_name.split(' ')[0] || user.display_name))}
+                  onClick={() =>
+                    void speakIndonesian(greetingText(user.display_name.split(' ')[0] || user.display_name))
+                  }
                   className="glass-soft inline-flex min-h-[36px] items-center gap-2 rounded-xl px-3 text-xs font-semibold text-brand-700 disabled:opacity-50"
                 >
                   <Icon as={Play} size={14} /> Dengarkan contoh
@@ -183,8 +221,21 @@ export default function SettingsPage() {
             )}
           </div>
         </div>
+
+        <div className="py-3">
+          <Switch
+            checked={prefs.syna_voice}
+            disabled={prefs.muted || !ttsSupported()}
+            onChange={(syna_voice) => update({ syna_voice })}
+            label="Suara Syna"
+            description="Syna menyapa dan membacakan jawabannya di halaman Syna."
+            icon={<Icon as={BotMessageSquare} size={18} />}
+          />
+        </div>
       </Card>
-      <p className="mt-4 px-1 text-xs text-ink-soft">Pengaturan tersimpan otomatis di akunmu dan tetap berlaku saat aplikasi dibuka kembali.</p>
+      <p className="mt-4 px-1 text-xs text-ink-soft">
+        Pengaturan tersimpan otomatis di akunmu dan tetap berlaku saat aplikasi dibuka kembali.
+      </p>
     </Screen>
   );
 }

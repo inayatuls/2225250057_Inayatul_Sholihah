@@ -253,6 +253,34 @@ flowchart TD
 └────────────┴─────────────────────────────────────────────┘
 ```
 
+### 5.6 Menu Samping / Hamburger (siswa)
+
+```
+┌──────────────────────┐░░░░░░░░░
+│ Kartesia          ✕  │░ overlay ░
+│ [avatar] Raka · VIII-A│░ (ketuk = ░
+│ NAVIGASI             │░  tutup) ░
+│ ⌂ Beranda            │░░░░░░░░░
+│ ? Panduan Penggunaan │░░░░░░░░░
+│ 🔔 Notifikasi     (3) │░░░░░░░░░
+│ PENGATURAN           │░░░░░░░░░
+│ ✎ Pengaturan Profil  │░░░░░░░░░
+│ 🔊 Suara dan Audio    │░░░░░░░░░
+│ 🎨 Tampilan          │░░░░░░░░░
+│ 🛡 Keamanan Akun      │░░░░░░░░░
+│ INFORMASI            │░░░░░░░░░
+│ ⓘ Tentang Kartesia   │░░░░░░░░░
+│──────────────────────│░░░░░░░░░
+│ ⎋ Keluar (konfirmasi)│░░░░░░░░░
+└──────────────────────┘░░░░░░░░░
+```
+
+- Tombol **☰ Menu** (ikon + label, W-4) otomatis tampil di kiri atas setiap halaman utama (`Screen` dengan navigasi bawah dan tanpa tombol kembali). Komponen: `components/ui/MenuButton.tsx`, `app/AppDrawer.tsx`.
+- Drawer bergeser dari kiri (300 ms) di atas overlay. Bisa ditutup dengan ✕, ketuk luar, Esc, atau memilih menu. Fokus dijaga di dalam drawer.
+- Menu **tidak menduplikasi** navigasi bawah (Latihan, Eksplor, Syna, Saya), kecuali Beranda.
+- **Notifikasi** disusun dari data yang sudah ada (modul/latihan terbuka & selesai, kelas, status Syna). Status "dibaca" disimpan di perangkat.
+- **Tampilan**: ukuran teks (Normal/Besar), kurangi animasi, efek kaca (Penuh/Ringan). Disimpan di perangkat (`lib/display.ts`).
+
 ## 6. Aksesibilitas
 
 - Kontras teks minimal 4,5 : 1 (WCAG AA).
